@@ -24,6 +24,7 @@
       "maxSumInputFileSizeMb": "VALUE_REMOVED",
       "maxValueLength": 0,
       "numberOfThreads": 6,
+      "ramBufferSizeMB": 150,
       "relationsSensitive": false,
       "userIndexMaxTokenCount": 100000000,
       "zipFilesMaxOpen": 10

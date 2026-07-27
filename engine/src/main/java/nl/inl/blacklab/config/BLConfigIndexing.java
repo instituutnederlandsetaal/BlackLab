@@ -24,6 +24,9 @@ public class BLConfigIndexing {
      */
     BlackLabIndexWriter.IfDocumentExists ifDocumentExists = BlackLabIndexWriter.IfDocumentExists.FAIL;
 
+    /** Lucene indexing buffer size in MB. */
+    double ramBufferSizeMB = 150;
+
     /** Should inline tags and relations be indexed case- and accent-sensitive?
      * This used to be the default, but we've switched over to case-insensitive
      * indexing by default.
@@ -150,6 +153,17 @@ public class BLConfigIndexing {
         if (maxSumInputFileSizeMb != null && maxSumInputFileSizeMb < 0)
             throw new IllegalArgumentException("maxSumInputFileSizeMb must be >= 0");
         this.maxSumInputFileSizeMb = maxSumInputFileSizeMb;
+    }
+
+    public double getRamBufferSizeMB() {
+        return ramBufferSizeMB;
+    }
+
+    @SuppressWarnings("unused")
+    public void setRamBufferSizeMB(double ramBufferSizeMB) {
+        if (!Double.isFinite(ramBufferSizeMB) || ramBufferSizeMB <= 0)
+            throw new IllegalArgumentException("ramBufferSizeMB must be finite and > 0");
+        this.ramBufferSizeMB = ramBufferSizeMB;
     }
 
     public int getMaxNumberOfIndicesPerUser() {
