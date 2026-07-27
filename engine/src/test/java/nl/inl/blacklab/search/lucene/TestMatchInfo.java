@@ -59,4 +59,41 @@ public class TestMatchInfo {
         }
     }
 
+    @Test
+    public void testRelationPayloadVIntBoundaries() throws IOException {
+        int[] relationIds = {
+                0, 127, 128, 16_383, 16_384, 2_097_151, 2_097_152,
+                268_435_455, 268_435_456, Integer.MAX_VALUE
+        };
+        for (int relationId: relationIds) {
+            assertRelationRoundTrip(300_000_000, 300_000_001,
+                    300_000_001, 300_000_002, relationId);
+            ByteArrayDataInput input = new ByteArrayDataInput(
+                    payloadCodec.relationIdOnlyPayload(relationId).bytes);
+            Assert.assertEquals(relationId, payloadCodec.readRelationId(input));
+        }
+
+        int[] relativeTargetStarts = {
+                -134_217_728, -1_048_576, -8_192, -64, -1, 0,
+                1, 63, 64, 8_191, 8_192, 1_048_575, 1_048_576, 134_217_727
+        };
+        for (int relativeTargetStart: relativeTargetStarts) {
+            int sourceStart = 300_000_000;
+            int targetStart = sourceStart + relativeTargetStart;
+            assertRelationRoundTrip(sourceStart, sourceStart + 16_384,
+                    targetStart, targetStart + 128, 16_384);
+        }
+    }
+
+    private void assertRelationRoundTrip(int sourceStart, int sourceEnd, int targetStart, int targetEnd,
+            int relationId) throws IOException {
+        RelationInfo relation = RelationInfo.create(false, sourceStart, sourceEnd, targetStart, targetEnd,
+                relationId, "test", true);
+        var payload = payloadCodec.serialize(relation);
+        RelationInfo decoded = RelationInfo.create("test");
+        payloadCodec.deserialize(sourceStart,
+                new ByteArrayDataInput(payload.bytes, payload.offset, payload.length), decoded);
+        Assert.assertEquals(relation, decoded);
+    }
+
 }
