@@ -58,6 +58,10 @@ public class RelationsStrategySeparateTerms implements RelationsStrategy {
     /** Prefix for special term that's only added so we can write the relation index */
     public static final String RELATION_INFO_TERM_PREFIX = "\u0004";
 
+    private static String relationInfoTermWithoutAttributes(String fullRelationType) {
+        return RELATION_INFO_TERM_PREFIX + fullRelationType + ATTR_SEPARATOR;
+    }
+
     /**
      * Character class meaning "any non-special character" (replacement for .)
      */
@@ -81,8 +85,7 @@ public class RelationsStrategySeparateTerms implements RelationsStrategy {
                     return e.getKey() + KEY_VALUE_SEPARATOR + attrs;
                 })
                 .collect(Collectors.joining(ATTR_SEPARATOR));
-        String riTerm;
-        riTerm = RELATION_INFO_TERM_PREFIX + fullRelationType + ATTR_SEPARATOR + attrPart;
+        String riTerm = RELATION_INFO_TERM_PREFIX + fullRelationType + ATTR_SEPARATOR + attrPart;
 
         if (attributes == null || attrPart.isEmpty())
             return List.of(fullRelationType, riTerm);
@@ -282,6 +285,17 @@ public class RelationsStrategySeparateTerms implements RelationsStrategy {
     @Override
     public void indexRelationTerms(String fullType, Map<String, Collection<String>> attributes, BytesRef payload, BiConsumer<String, BytesRef> indexTermFunc) {
         List<String> terms = indexTerms(fullType, attributes);
+        indexRelationTerms(terms, payload, indexTermFunc);
+    }
+
+    @Override
+    public PreparedRelationTerms prepareRelationTerms(String fullType, Map<String, List<String>> attributes) {
+        List<String> terms = indexTerms(fullType, attributes);
+        return (payload, indexTermFunc) -> indexRelationTerms(terms, payload, indexTermFunc);
+    }
+
+    private static void indexRelationTerms(List<String> terms, BytesRef payload,
+            BiConsumer<String, BytesRef> indexTermFunc) {
         indexTermFunc.accept(terms.get(0), payload);
 
         // Extract only the relationId from the payload, and index it with the other terms
@@ -308,6 +322,13 @@ public class RelationsStrategySeparateTerms implements RelationsStrategy {
         return relationInfo.hasTarget() ?
                 CODEC.serialize(relationInfo) :
                 CODEC.relationIdOnlyPayload(relationInfo.getRelationId());
+    }
+
+    @Override
+    public BytesRef getPayload(boolean onlyHasTarget, int sourceStart, int sourceEnd, int targetStart,
+            int targetEnd, int relationId, AnnotatedField sourceField, boolean hasExtraInfoStored) {
+        return CODEC.relationPayload(onlyHasTarget, sourceStart, sourceEnd,
+                targetStart, targetEnd, relationId, hasExtraInfoStored);
     }
 
     @Override
