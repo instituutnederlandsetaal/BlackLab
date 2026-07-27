@@ -21,7 +21,6 @@ import org.apache.logging.log4j.Logger;
 import org.apache.lucene.index.IndexableFieldType;
 import org.apache.lucene.util.BytesRef;
 
-import nl.inl.blacklab.exceptions.BlackLabException;
 import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 import nl.inl.blacklab.exceptions.InvalidIndex;
 import nl.inl.blacklab.exceptions.InvalidInputFormatConfig;
@@ -751,6 +750,7 @@ public abstract class InputFormatTypeBase extends InputFormatType {
                         }
                         docsToAddAsBlock.add(fullDoc); // full document last (according to Lucene block join API)
                         getDocWriter().addDocuments(docsToAddAsBlock);
+                        currentDoc = null; // Drop token stream/list references before clearing reusable writers.
                     }
                 } catch (Exception e) {
                     throw ErrorIndexingFile.wrap(e);
