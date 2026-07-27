@@ -442,6 +442,20 @@ public class AnnotationWriter {
         return payloads != null;
     }
 
+    public void ensureAdditionalCapacity(int additionalValues) {
+        if (additionalValues <= 0)
+            return;
+        int targetSize = values.size() + additionalValues;
+        if (values instanceof ArrayList<?> arrayList)
+            arrayList.ensureCapacity(targetSize);
+        if (increments instanceof IntArrayList intArrayList)
+            intArrayList.ensureCapacity(targetSize);
+        if (payloads instanceof ArrayList<?> arrayList)
+            arrayList.ensureCapacity(targetSize);
+        else if (payloads instanceof PooledBytesRefList pooledList)
+            pooledList.ensureCapacity(targetSize);
+    }
+
     public AnnotatedField field() {
         return fieldWriter.field();
     }
@@ -501,6 +515,35 @@ public class AnnotationWriter {
         // (we also might not even need to decode the payload if we ONLY need the source
         //  start position)
         indexRelation(fullRelationType, attributes, relationInfo);
+    }
+
+    /**
+     * Prepare an attribute-less relation type for repeated indexing.
+     */
+    public RelationWriter prepareRelationWithoutAttributes(String fullRelationType) {
+        return new RelationWriter(relationsStrategy.prepareRelationTerms(
+                fullRelationType, Collections.emptyMap()));
+    }
+
+    public class RelationWriter {
+        private final RelationsStrategy.PreparedRelationTerms preparedTerms;
+        private int sourceStart;
+        private final java.util.function.BiConsumer<String, BytesRef> indexTerm =
+                (value, payload) -> addValueAtPositionWithoutInterning(value, sourceStart, payload);
+
+        private RelationWriter(RelationsStrategy.PreparedRelationTerms preparedTerms) {
+            this.preparedTerms = preparedTerms;
+        }
+
+        public void index(boolean onlyHasTarget, int sourceStart, int sourceEnd, int targetStart, int targetEnd) {
+            this.sourceStart = sourceStart;
+            int relationId = relationsStrategy.getRelationId(
+                    AnnotationWriter.this, targetStart, Collections.emptyMap());
+            BytesRef payload = relationsStrategy.getPayload(onlyHasTarget,
+                    sourceStart, sourceEnd, targetStart, targetEnd, relationId, field(),
+                    relationsStrategy.writeRelationInfoToIndex());
+            preparedTerms.index(payload, indexTerm);
+        }
     }
 
     private int indexRelation(String fullRelationType, Map<String, Collection<String>> attributes, RelationInfo relationInfo) {
