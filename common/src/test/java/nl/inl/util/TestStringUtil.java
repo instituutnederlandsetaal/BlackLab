@@ -58,9 +58,9 @@ public class TestStringUtil {
     @Test
     public void testEscapeQuote2() {
         String escaped = "\\\\\\\"";  // user entered \\\"
-        String unescaped = "\\\\\"";  // only quote is unescaped
-        Assert.assertEquals(unescaped, StringUtil.unescapeQuoteForLuceneRegex(escaped, "\""));
-        Assert.assertEquals(escaped, StringUtil.escapeQuoteForBcql(unescaped, "\""));
+        String unescaped = "\\\\\\\"";  // nothing is unescaped
+        Assert.assertEquals(unescaped, StringUtil.unescapeSingleQuoteForLuceneRegex(escaped, "\""));
+        Assert.assertEquals("\\\\\\\\\"", StringUtil.escapeQuoteForBcql(unescaped, "\""));
     }
 
     @Test
@@ -80,40 +80,39 @@ public class TestStringUtil {
         // Let's combine a bunch of stuff
         String escaped   = "bla\\\\\\\"\\'\\\\\\s\\n\\\"\\'bla\\";
         String unescapedDouble = "bla\\\\\"\\'\\\\\\s\\n\"\\'bla\\";
-        Assert.assertEquals(unescapedDouble, StringUtil.unescapeQuoteForLuceneRegex(escaped, "\""));
+        Assert.assertEquals(escaped, StringUtil.unescapeSingleQuoteForLuceneRegex(escaped, "\""));
         Assert.assertEquals(escaped, StringUtil.escapeQuoteForBcql(unescapedDouble, "\""));
         String unescapedSingle = "bla\\\\\\\"'\\\\\\s\\n\\\"'bla\\";
-        Assert.assertEquals(unescapedSingle, StringUtil.unescapeQuoteForLuceneRegex(escaped, "'"));
+        Assert.assertEquals(unescapedSingle, StringUtil.unescapeSingleQuoteForLuceneRegex(escaped, "'"));
         Assert.assertEquals(escaped, StringUtil.escapeQuoteForBcql(unescapedSingle, "'"));
 
         // Test roundtrip as well
-        Assert.assertEquals(unescapedDouble, StringUtil.unescapeQuoteForLuceneRegex(StringUtil.escapeQuoteForBcql(unescapedDouble, "\""), "\""));
-        Assert.assertEquals(escaped, StringUtil.escapeQuoteForBcql(StringUtil.unescapeQuoteForLuceneRegex(escaped, "\""), "\""));
-        Assert.assertEquals(unescapedSingle, StringUtil.unescapeQuoteForLuceneRegex(StringUtil.escapeQuoteForBcql(unescapedSingle, "'"), "'"));
-        Assert.assertEquals(escaped, StringUtil.escapeQuoteForBcql(StringUtil.unescapeQuoteForLuceneRegex(escaped, "'"), "'"));
+        Assert.assertEquals(escaped, StringUtil.unescapeSingleQuoteForLuceneRegex(StringUtil.escapeQuoteForBcql(unescapedDouble, "\""), "\""));
+        Assert.assertEquals(unescapedSingle, StringUtil.unescapeSingleQuoteForLuceneRegex(StringUtil.escapeQuoteForBcql(unescapedSingle, "'"), "'"));
+        Assert.assertEquals(escaped, StringUtil.escapeQuoteForBcql(StringUtil.unescapeSingleQuoteForLuceneRegex(escaped, "'"), "'"));
     }
 
     @Test
     public void testUnescapeQuote() {
         // Don't trip over quotes that are not escaped
-        Assert.assertEquals("test'\"test", StringUtil.unescapeQuoteForLuceneRegex("test'\"test", "\""));
-        Assert.assertEquals("test'\"test", StringUtil.unescapeQuoteForLuceneRegex("test'\"test", "'"));
+        Assert.assertEquals("test'\"test", StringUtil.unescapeSingleQuoteForLuceneRegex("test'\"test", "\""));
+        Assert.assertEquals("test'\"test", StringUtil.unescapeSingleQuoteForLuceneRegex("test'\"test", "'"));
 
         // Don't unescape non-quote and non-backslash
-        Assert.assertEquals("test\\s\\n\\test", StringUtil.unescapeQuoteForLuceneRegex("test\\s\\n\\test", "\""));
-        Assert.assertEquals("test\\s\\n\\test", StringUtil.unescapeQuoteForLuceneRegex("test\\s\\n\\test", "'"));
+        Assert.assertEquals("test\\s\\n\\test", StringUtil.unescapeSingleQuoteForLuceneRegex("test\\s\\n\\test", "\""));
+        Assert.assertEquals("test\\s\\n\\test", StringUtil.unescapeSingleQuoteForLuceneRegex("test\\s\\n\\test", "'"));
 
         // Do unescape
-        Assert.assertEquals("test\"test", StringUtil.unescapeQuoteForLuceneRegex("test\\\"test", "\""));
-        Assert.assertEquals("test'test", StringUtil.unescapeQuoteForLuceneRegex("test\\'test", "'"));
+        Assert.assertEquals("test\\\"test", StringUtil.unescapeSingleQuoteForLuceneRegex("test\\\"test", "\""));
+        Assert.assertEquals("test'test", StringUtil.unescapeSingleQuoteForLuceneRegex("test\\'test", "'"));
 
         // Don't unescape other quote type
-        Assert.assertEquals("test\\\"test", StringUtil.unescapeQuoteForLuceneRegex("test\\\"test", "'"));
-        Assert.assertEquals("test\\'test", StringUtil.unescapeQuoteForLuceneRegex("test\\'test", "\""));
+        Assert.assertEquals("test\\\"test", StringUtil.unescapeSingleQuoteForLuceneRegex("test\\\"test", "'"));
+        Assert.assertEquals("test\\'test", StringUtil.unescapeSingleQuoteForLuceneRegex("test\\'test", "\""));
 
         // Don't get confused by multiple backslashes
-        Assert.assertEquals("test\\\\test", StringUtil.unescapeQuoteForLuceneRegex("test\\\\test", "\""));
-        Assert.assertEquals("test\\\\\"test", StringUtil.unescapeQuoteForLuceneRegex("test\\\\\\\"test", "\""));
-        Assert.assertEquals("test\\\\\"test", StringUtil.unescapeQuoteForLuceneRegex("test\\\\\"test", "\""));
+        Assert.assertEquals("test\\\\test", StringUtil.unescapeSingleQuoteForLuceneRegex("test\\\\test", "\""));
+        Assert.assertEquals("test\\\\\\\"test", StringUtil.unescapeSingleQuoteForLuceneRegex("test\\\\\\\"test", "\""));
+        Assert.assertEquals("test\\\\\"test", StringUtil.unescapeSingleQuoteForLuceneRegex("test\\\\\"test", "\""));
     }
 }

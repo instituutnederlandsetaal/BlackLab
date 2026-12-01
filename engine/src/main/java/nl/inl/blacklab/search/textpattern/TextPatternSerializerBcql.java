@@ -432,7 +432,9 @@ public class TextPatternSerializerBcql {
     }
 
     private static void serializeToQuotedString(StringBuilder b, String value) {
-        b.append(USE_QUOTE).append(StringUtil.escapeQuoteForBcql(value, USE_QUOTE)).append(USE_QUOTE);
+        // Double quote is already escaped for Lucene regex engine, so no need to escape it again for BCQL.
+        String str = USE_QUOTE.equals("'") ? StringUtil.escapeQuoteForBcql(value, USE_QUOTE) : value;
+        b.append(USE_QUOTE).append(str).append(USE_QUOTE);
     }
 
     private static String serializeAttributes(Map<String, TextPattern> attr) {

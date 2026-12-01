@@ -26,7 +26,7 @@ public class TestBcqlParser {
         Assert.assertTrue(rightClause instanceof TextPatternValue);
         ConstraintValue cv = ((TextPatternValue) rightClause).getValue();
         Assert.assertTrue(cv instanceof ConstraintValueString);
-        Assert.assertEquals("\"", cv.getValue());
+        Assert.assertEquals("\\\"", cv.getValue());
     }
 
     @Test

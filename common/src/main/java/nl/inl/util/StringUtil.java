@@ -312,20 +312,23 @@ public final class StringUtil {
     /** A backslash followed by any other character (which will be captured). */
     private static final Pattern ANY_BACKSLASH_ESCAPED_CHAR = Pattern.compile("\\\\(.)");
 
-    /** Unescape backslash-escaped single or double quote.
+    /** Unescape backslash-escaped single quote.
      *
      * In BCQL, quotes need to be escaped because they also indicate where the string ends.
-     * Lucene regex queries expect unescaped quotes, but other escapes need to be untouched
-     * (e.g. unicode escapes, escaped backslash, etc.).
+     * Lucene regex queries expect unescaped single quote but escaped double quote. Other
+     * escapes need to be untouched (e.g. unicode escapes, escaped backslash, etc.).
      */
-    public static String unescapeQuoteForLuceneRegex(String input, String quoteToUnescape) {
-        assert quoteToUnescape.equals("'") || quoteToUnescape.equals("\"") : "only meant for quotes";
+    public static String unescapeSingleQuoteForLuceneRegex(String input, String quoteToUnescape) {
+        if (!quoteToUnescape.equals("'") && !quoteToUnescape.equals("\""))
+            throw new IllegalArgumentException("only meant for quotes");
+        if (quoteToUnescape.equals("\""))
+            return input; // Lucene regex engine expects double quote to be escaped, so don't unescape it here
         StringBuilder result = new StringBuilder();
         Matcher matcher = ANY_BACKSLASH_ESCAPED_CHAR.matcher(input);
         while (matcher.find()) { // NOTE: will NOT find overlapping matches, which is exactly what we want!
             String escapedChar = matcher.group(1);
             // See if we want to keep this character escaped or unescape it
-            String optionalBackslash = escapedChar.equals(quoteToUnescape) ? "" : "\\";
+            String optionalBackslash = escapedChar.equals("'") ? "" : "\\";
             matcher.appendReplacement(result, Matcher.quoteReplacement(optionalBackslash + escapedChar));
         }
         matcher.appendTail(result); // add the final bit
@@ -338,7 +341,7 @@ public final class StringUtil {
     /** Backslash-escape single or double quote.
      *
      * In BCQL, unlike in Lucene regexes, quotes need to be escaped because they also indicate where the string ends.
-     * See {@link #unescapeQuoteForLuceneRegex(String, String)}.
+     * See {@link #unescapeSingleQuoteForLuceneRegex(String, String)}.
      */
     public static String escapeQuoteForBcql(String input, String quoteToEscape) {
         assert quoteToEscape.equals("'") || quoteToEscape.equals("\"") : "only meant for quotes";
