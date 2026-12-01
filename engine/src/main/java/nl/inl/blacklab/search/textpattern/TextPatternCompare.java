@@ -126,7 +126,9 @@ public class TextPatternCompare extends TextPattern {
 
         // Lucene's regex engine requires double quotes to be escaped, unlike most others.
         // Escape double quotes
-        valueDesensitized = StringUtil.escapeQuoteForBcql(valueDesensitized, "\"");
+        // NO, TextPatternCompare's value should already be Lucene-escaped using StringUtil.escapeLuceneRegexCharacters(),
+        // which also escaped double quote, so don't do it again here, that will trigger errors because of the double escape.
+        //valueDesensitized = StringUtil.escapeQuoteForBcql(valueDesensitized, "\"");
 
         try {
             Term term = new Term(context.luceneField(), valueDesensitized);
