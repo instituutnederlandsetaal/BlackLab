@@ -33,7 +33,11 @@ public class AuthManager {
             if (!entry.getKey().equals("class"))
                 authParam.put(entry.getKey(), entry.getValue());
         }
-        init(authClass, authParam);
+        try {
+            init(authClass, authParam);
+        } catch (ConfigurationException e) {
+            logger.error(e.getMessage());
+        }
     }
 
     private void init(String authClass, Map<String, Object> authParam) throws ConfigurationException {
@@ -48,10 +52,12 @@ public class AuthManager {
 //                }
 //                Class<? extends AuthMethod> cl = (Class<? extends AuthMethod>)Class.forName(authClass);
 //                authObj = cl.getConstructor(Map.class).newInstance(authParam);
+            } catch (ConfigurationException e) {
+                throw e;
             } catch (Exception e) {
                 throw new ConfigurationException("Error instantiating auth system: " + authClass, e);
             }
-            logger.info("Auth system initialized: " + authClass);
+            logger.info("Auth system initialized: {}", authClass);
         } else {
             logger.info("No auth system configured");
         }
