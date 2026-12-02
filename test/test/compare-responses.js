@@ -1,6 +1,5 @@
 "use strict";
-const chai = require("chai");
-const expect = chai.expect;
+const { expect, request } = require("./chai");
 const fs = require('fs')
 const path = require('path')
 const sanitizeFileName = require("sanitize-filename");
@@ -256,8 +255,7 @@ function expectUrlUnchanged(corpusName, category, testName, url, expectedType = 
     const params = url.indexOf('api=') >= 0 ? undefined : { api: constants.TEST_API_VERSION };
     describe(`${corpusName}/${category}/${testName}`, () => {
         it('response should match previous', done => {
-            const get = chai
-                    .request(constants.SERVER_URL)
+            const get = request.execute(constants.SERVER_URL)
                     .get(url);
             //console.log(`URL=${url}, params=${JSON.stringify(params)}`);
             const query = params ? get.query(params) : get;

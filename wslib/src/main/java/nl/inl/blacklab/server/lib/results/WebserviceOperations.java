@@ -643,7 +643,7 @@ public class WebserviceOperations {
     public static void deleteUserFormat(User user, IndexManager indexMan, String formatIdentifier) {
         FinderInputFormatUserFormats formatMan = indexMan.getUserFormatManager();
         if (formatMan == null)
-            throw new BadRequest("CANNOT_DELETE_INDEX ",
+            throw new BadRequest("CANNOT_DELETE_FORMAT ",
                     "Could not delete format. The server is not configured with support for user content.");
 
         if (formatIdentifier == null || formatIdentifier.isEmpty()) {
@@ -652,8 +652,8 @@ public class WebserviceOperations {
 
         for (Index i : indexMan.getAvailablePrivateCorporaOwnedBy(user)) {
             if (formatIdentifier.equals(i.getIndexMetadata().documentFormat()))
-                throw new BadRequest("CANNOT_DELETE_INDEX ",
-                        "Could not delete format. The format is still being used by a corpus.");
+                throw new BadRequest("CANNOT_DELETE_FORMAT ",
+                        "Could not delete format. The format is still being used by a corpus: " + i.name());
         }
 
         FinderInputFormatUserFormats.deleteUserFormat(user, formatIdentifier);

@@ -202,7 +202,7 @@ public abstract class RequestHandler {
                 if (!urlPathInfo.isEmpty())
                     return errorObj.methodNotAllowed("DELETE", null);
                 requestHandler = new RequestHandlerDeleteFormat(userRequest);
-            } if (!indexName.isEmpty() && urlResource.equals(ENDPOINT_DOCS) && !urlPathInfo.isEmpty()) {
+            } else if (!indexName.isEmpty() && urlResource.equals(ENDPOINT_DOCS) && !urlPathInfo.isEmpty()) {
                 // DELETE /docs/<pid>: delete a document from a private index
                 String pid = urlPathInfo;
                 if (pid.endsWith("/"))

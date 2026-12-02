@@ -93,6 +93,8 @@ This test suite is set up using Node.js, Mocha and Chai. Also provided is a Dock
 
 Mocha/Chai were chosen because they are mature, popular and tests are easy to understand and write. We also use these tools on other projects for user interface testing (with Cypress).
 
+Tests can import `expect`, `assert`, and `request` from `./chai`. Use `request.execute(serverUrl)` to create HTTP requests; the helper also registers chai-http's assertions.
+
 
 ## Test data
 

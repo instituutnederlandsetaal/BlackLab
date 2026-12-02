@@ -28,11 +28,11 @@ public class RequestHandlerAddFormat extends RequestHandler {
 
         List<DiskFileItem> files = FileUploadHandler.getFiles(request);
         if (files.size() != 1)
-            throw new BadRequest("CANNOT_CREATE_INDEX",
+            throw new BadRequest("CANNOT_CREATE_FORMAT",
                     "Adding a format requires the request to contain a single file in the 'data' field.");
         DiskFileItem file = files.get(0);
         if (!file.getFieldName().equals("data"))
-            throw new BadRequest("CANNOT_CREATE_INDEX",
+            throw new BadRequest("CANNOT_CREATE_FORMAT",
                     "Adding a format requires the request to contain a single file in the 'data' field.");
 
         String fileName = file.getName();
@@ -40,7 +40,7 @@ public class RequestHandlerAddFormat extends RequestHandler {
         try {
             fileInputStream = file.getInputStream();
         } catch (IOException e) {
-            throw new BadRequest("", e.getMessage());
+            throw new BadRequest("CANNOT_CREATE_FORMAT", "Error reading new format: " + e.getMessage());
         }
         WebserviceOperations.addUserFileFormat(searchMan, user, fileName, fileInputStream);
         return Response.success(rs, "Format added.");
