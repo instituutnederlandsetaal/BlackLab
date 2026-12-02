@@ -24,19 +24,15 @@ ARG CONFIG_ROOT=docker/config
 ARG TOMCAT_APP_NAME=blacklab-server
 
 # Install custom server.xml
-# (URIEncoding=utf-8)
+# (URIEncoding=utf-8, non-rotatable localhost_access_log.txt)
 COPY ${CONFIG_ROOT}/server.xml /usr/local/tomcat/conf/
 
-# Install custom logging.properties so uncaught exceptions reported via
-# Tomcat's "localhost" logger (e.g. by ErrorReportValve) also appear in
-# `docker logs`, instead of only being written to logs/localhost.*.log
-COPY ${CONFIG_ROOT}/logging.properties /usr/local/tomcat/conf/
+# Symlink Tomcat's logs to stdout so they can be viewed with "docker logs"
+RUN mkdir -p /usr/local/tomcat/logs \
+ && ln -sf /dev/stdout /usr/local/tomcat/logs/localhost_access_log.txt
 
 # Copy the configuration file
 COPY ${CONFIG_ROOT}/blacklab-server.yaml /etc/blacklab/
-
-# Copy the startup scripts
-COPY docker/*.sh /etc/blacklab/
 
 # Create directories for formats and data
 RUN mkdir -p /etc/blacklab/formats /data/index /data/user-index
