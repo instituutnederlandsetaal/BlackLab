@@ -281,10 +281,10 @@ public class FinderInputFormatUserFormats implements FinderInputFormat {
     private static String getFormatIdentifier(String userId, String fileName) throws IllegalUserFormatIdentifier {
         if (!FormatFileNameUtil.isValidUploadedFileName(fileName))
             throw new IllegalUserFormatIdentifier(
-                    "Format file name may only contain letters, digits, underscore and dash, and must end with .yaml or .json (or .blf.yaml/.blf.json)");
+                    "Format file name '" + fileName + "' is invalid; may only contain letters, digits, underscore and dash, and must end with .yaml or .json (or .blf.yaml/.blf.json)");
 
         if (!User.isValidUserId(userId) || userId.contains(":"))
-            throw new IllegalUserFormatIdentifier("Illegal username " + userId);
+            throw new IllegalUserFormatIdentifier("Illegal username: " + userId);
 
         return userId + ":" + FormatFileNameUtil.stripExtensions(fileName);
     }
@@ -307,15 +307,15 @@ public class FinderInputFormatUserFormats implements FinderInputFormat {
             throws IllegalUserFormatIdentifier {
         Matcher m = formatIdentifierPattern.matcher(formatIdentifier);
         if (!m.matches())
-            throw new IllegalUserFormatIdentifier(formatIdentifier + " is not a valid user format id");
+            throw new IllegalUserFormatIdentifier("'" + formatIdentifier + "' is not a valid user format id");
 
         String userId = User.sanitize(m.group(1));
         String formatName = m.group(2);
         if (!User.isValidUserId(userId))
-            throw new IllegalUserFormatIdentifier(userId + " is not a valid username");
+            throw new IllegalUserFormatIdentifier("'" + userId + "' is not a valid username");
         if (!FormatFileNameUtil.isValidFormatIdentifier(formatName))
             throw new IllegalUserFormatIdentifier(
-                    "Format configuration name may only contain letters, digits, underscore and dash");
+                    "Format configuration name '" + formatName + "' is invalid; may only contain letters, digits, underscore and dash");
 
         return getFormatName ? formatName : userId;
     }

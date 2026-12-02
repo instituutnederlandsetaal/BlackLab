@@ -1,15 +1,11 @@
 "use strict";
-const chai = require("chai");
-const chaiHttp = require("chai-http");
-const expect = chai.expect;
-const assert = chai.assert;
+const { expect, assert, request: httpRequest } = require("./chai");
 const crypto = require('crypto')
 const fs = require('fs')
 const path = require('path')
 const parseXmlString = require('xml2js').parseStringPromise;
-chai.use(chaiHttp);
 
-const { sanitizeResponse, sanitizeBlsResponse} = require("./compare-responses");
+const { sanitizeResponse, sanitizeBlsResponse, expectUnchanged} = require("./compare-responses");
 const constants = require('./constants');
 
 const TEST_DATA_ROOT = constants.TEST_DATA_ROOT;
@@ -38,14 +34,13 @@ function createIndexName() {
     return "test-index-" + crypto.randomInt(10000).toString();
 }
 
-async function createInputFormat() {
-    const formatName = path.basename(INPUT_FORMAT_PATH);
-    const request = chai
-            .request(constants.SERVER_URL)
+async function createInputFormat(name) {
+    const formatFileName = name === undefined ? path.basename(INPUT_FORMAT_PATH) : `${name}.blf.yaml`;
+    const request = httpRequest.execute(constants.SERVER_URL)
             .post('/input-formats')
             .query({ api: constants.TEST_API_VERSION })
             .set('Accept', 'application/json')
-            .attach('data', fs.readFileSync(INPUT_FORMAT_PATH), formatName);
+            .attach('data', fs.readFileSync(INPUT_FORMAT_PATH), formatFileName);
     addDefaultHeaders(request);
     return request;
 }
@@ -53,8 +48,7 @@ async function createInputFormat() {
 async function createIndex(indexName, inputFormat) {
     const index_url = constants.BLACKLAB_USER + ":" + indexName
     inputFormat = inputFormat || TEST_CONFIG['input-format'].split('.')[0];
-    const request = chai
-            .request(constants.SERVER_URL)
+    const request = httpRequest.execute(constants.SERVER_URL)
             .post('/corpora')
             .query({
                 'api': constants.TEST_API_VERSION,
@@ -69,8 +63,7 @@ async function createIndex(indexName, inputFormat) {
 
 async function getIndexStatus(indexName) {
     const indexUrl = constants.BLACKLAB_USER + ":" + indexName
-    const request = chai
-            .request(constants.SERVER_URL)
+    const request = httpRequest.execute(constants.SERVER_URL)
             .get("/corpora/" + indexUrl + "/status")
             .query({ api: constants.TEST_API_VERSION })
             .set('Accept', 'application/json')
@@ -80,8 +73,7 @@ async function getIndexStatus(indexName) {
 
 async function addToIndex(indexName, payloadPath) {
     const indexUrl = constants.BLACKLAB_USER + ":" + indexName
-    const request = chai
-            .request(constants.SERVER_URL)
+    const request = httpRequest.execute(constants.SERVER_URL)
             .post('/corpora/' + indexUrl + '/docs')
             .query({ api: constants.TEST_API_VERSION })
             .set('Accept', 'application/json')
@@ -92,8 +84,7 @@ async function addToIndex(indexName, payloadPath) {
 
 async function getIndexContent(indexName) {
     const indexUrl = constants.BLACKLAB_USER + ":" + indexName;
-    let request = chai
-            .request(constants.SERVER_URL)
+    let request = httpRequest.execute(constants.SERVER_URL)
             .get("/corpora/" + indexUrl + "/docs")
             .query({ api: constants.TEST_API_VERSION })
             .set('Accept', 'application/json')
@@ -116,8 +107,7 @@ function clearKeys(keys, data) {
 
 async function getIndexMetadata(indexName) {
     const indexUrl = constants.BLACKLAB_USER + ":" + indexName
-    const request = chai
-            .request(constants.SERVER_URL)
+    const request = httpRequest.execute(constants.SERVER_URL)
             .get("/corpora/" + indexUrl + "/")
             .query({ api: constants.TEST_API_VERSION })
             .set('Accept', 'application/json')
@@ -132,8 +122,7 @@ async function xmlToJson(xml) {
 function queryIndex(indexName, pattern, filters, format = 'application/json') {
     const indexUrl = constants.BLACKLAB_USER + ":" + indexName + "/hits";
     const respFormat = format === "" ? "application/json" : format;
-    const request = chai
-            .request(constants.SERVER_URL)
+    const request = httpRequest.execute(constants.SERVER_URL)
             .post("/corpora/" + indexUrl + "/")
             .query({ api: constants.TEST_API_VERSION })
             .buffer()
@@ -249,6 +238,41 @@ if (process.env.SKIP_INDEXING_TESTS !== 'true') { // not all targets implement t
                     expect(clearKeys(key, body['blacklabResponse'])).to.be.deep.equal(clearKeys(key, expectedOutput['blacklabResponse']));
                 }
             }
+        });
+
+        it('create and delete', async () => {
+            const indexName = createIndexName();
+            const formatName = 'to-be-deleted';
+            const req = await createInputFormat(formatName);
+            expectUnchanged('test', 'indices', 'create-delete-create-format', req.body);
+            assert.isTrue(req.ok, 'Error creating input format');
+
+            const createRes = await createIndex(indexName, formatName);
+            expectUnchanged('test', 'indices', 'create-delete-create-index', createRes.body);
+            assert.isTrue(createRes.ok, 'Error creating index');
+
+            const addReq = await addToIndex(indexName, DOC_TO_INDEX_PATH);
+            assert.equal(200, addReq.status, `Received code ${addReq.status} adding to index`);
+            expectUnchanged('test', 'indices', 'create-delete-add-to-index', addReq.body);
+            assert.isTrue(addReq.ok, 'Error adding to index');
+
+            const deleteReq = httpRequest.execute(constants.SERVER_URL)
+                .delete('/corpora/' + constants.BLACKLAB_USER + ":" + indexName)
+                .query({ api: constants.TEST_API_VERSION })
+                .set('Accept', 'application/json');
+            addDefaultHeaders(deleteReq);
+            const deleteRes = await deleteReq.send();
+            expectUnchanged('test', 'indices', 'create-delete-delete-index', deleteRes.body);
+            assert.isTrue(deleteRes.ok, 'Error deleting index');
+
+            const deleteInputFormatReq = httpRequest.execute(constants.SERVER_URL)
+                .delete('/input-formats/' + constants.BLACKLAB_USER + ":" + formatName)
+                .query({ api: constants.TEST_API_VERSION })
+                .set('Accept', 'application/json');
+            addDefaultHeaders(deleteInputFormatReq);
+            const deleteInputFormatRes = await deleteInputFormatReq.send();
+            expectUnchanged('test', 'indices', 'create-delete-delete-format', deleteInputFormatRes.body);
+            assert.isTrue(deleteInputFormatRes.ok, 'Error deleting input format');
         });
     });
 }

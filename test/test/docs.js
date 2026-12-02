@@ -1,8 +1,5 @@
 "use strict";
-const chai = require("chai");
-const chaiHttp = require("chai-http");
-const expect = chai.expect;
-chai.use(chaiHttp);
+const { expect, request } = require("./chai");
 
 const constants = require('./constants');
 const { expectUnchanged, expectUrlUnchanged, expectCorpusUrlUnchanged} = require("./compare-responses");
@@ -27,7 +24,7 @@ function expectDocsUnchanged(corpusName, testName, params, filter) {
 
     describe(`${corpusName}/docs/${testName}`, () => {
         it('response should match previous', done => {
-            chai.request(constants.SERVER_URL)
+            request.execute(constants.SERVER_URL)
             .get(corpusUrl(corpusName) + '/docs')
             .query({
                 api: constants.TEST_API_VERSION,

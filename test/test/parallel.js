@@ -1,15 +1,12 @@
 "use strict";
-const chai = require("chai");
-const chaiHttp = require("chai-http");
-const expect = chai.expect;
-chai.use(chaiHttp);
+const { expect, request } = require("./chai");
 
 const constants = require('./constants');
 const { expectUnchanged } = require("./compare-responses");
 
 describe('parallel adjusted alignment otherFields', () => {
     it('response should include aligned field fragments', done => {
-        chai.request(constants.SERVER_URL)
+        request.execute(constants.SERVER_URL)
         .get(constants.URL_CORPUS_PARALLEL + '/hits')
         .query({
             patt: "[word='Dit'] =w=>en _",

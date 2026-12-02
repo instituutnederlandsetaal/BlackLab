@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "CANNOT_DELETE_INDEX ",
+    "info": {
+    },
+    "message": "Could not delete format. The format is still being used by a corpus."
+  }
+}

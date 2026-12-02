@@ -1,9 +1,5 @@
 "use strict";
-const chai = require("chai");
-const chaiHttp = require("chai-http");
-const expect = chai.expect;
-const should = chai.should();
-chai.use(chaiHttp);
+const { expect, request } = require("./chai");
 
 const constants = require('./constants');
 const { expectUnchanged } = require("./compare-responses");
@@ -18,8 +14,7 @@ function expectHitsGroupedUnchanged(testName, params) {
 
     describe(`hits-grouped/${testName}`, () => {
         it('response should match previous', done => {
-            chai
-            .request(constants.SERVER_URL)
+            request.execute(constants.SERVER_URL)
             .get(corpusUrl('test') + '/hits')
             .query({
                 api: constants.TEST_API_VERSION,
