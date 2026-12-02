@@ -67,7 +67,7 @@ jobs:
           tags: |
             # set dev tag for dev branch
             type=raw,value=dev,enable=${{ github.ref == format('refs/heads/{0}', 'dev') }}
-            type=raw,value=backports/5.x,enable=${{ github.ref == format('refs/heads/{0}', 'backports/5.x') }}
+            type=raw,value=backports-5.x,enable=${{ github.ref == format('refs/heads/{0}', 'backports/5.x') }}
             type=semver,pattern={{major}}.{{minor}}.{{patch}}
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}

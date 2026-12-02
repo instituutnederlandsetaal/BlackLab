@@ -5,7 +5,9 @@ permissions:
 
 on:
   push:
-    branches: [ dev ]
+    branches:
+      - dev
+      - backports/5.x
   pull_request:
     # No branch restriction, run integration tests on all PRs
 
