@@ -15,8 +15,8 @@ The reason for not all older corpora being usable with a newer BlackLab version 
 
 | BlackLab       | 1st release    | Java | Lucene | Solr | Supports corpora...     |
 |----------------|:---------------|------|--------|------|-------------------------|
-| 6.x     | Dec 2026 | 21   | 10     | 10   | created with BL 5/6     |
-| 5.x | Nov 2026 | 17   | 9      | 9    | created with BL 4/5     |
+| 6.x            | Dec 2026       | 21   | 10     | 10   | created with BL 5/6     |
+| 5.x            | Nov 2026       | 17   | 9      | 9    | created with BL 4/5     |
 | 4.x            | Jul 2025       | 17   | 8      | 8    | created with BL 3/4     |
 | 3.x            | Jul 2022       | 11   | 8      | -    | created with BL 3       |
 | 2.x            | Jan 2020       | 8    | 5      | -    | created with BL 1.2-2.x |
@@ -25,7 +25,8 @@ The reason for not all older corpora being usable with a newer BlackLab version 
 
 You can stay on an older version to avoid reindexing your corpora, but you'll miss out on performance improvements and new features.
 
-We will generally maintain a major release until the next major release comes out. We may backport some critical fixes after that; check the [`maintenance`](https://github.com/instituutnederlandsetaal/BlackLab/tree/maintenance) branch.
+We will generally maintain a major release until the next major release comes out. We may backport some critical fixes 
+after that; check the [`backports/5.x`](https://github.com/instituutnederlandsetaal/BlackLab/tree/backports/5.x) branch.
 
 
 ## Build your own

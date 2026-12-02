@@ -2,7 +2,8 @@
 
 ## New release version
 
-We generally work on the `dev` branch (for the next planned release) or `maintenance` branch (for a point release for the last major version, while `dev` is already on the next major version).
+We generally work on the `dev` branch (for the next planned release) or `backports/5.x` branch (for a point release 
+for the last major version, while `dev` is already on the next major version).
 
 To draft a new release, execute the following Bash commands:
 

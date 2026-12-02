@@ -14,9 +14,11 @@ If you wish to cite BlackLab, see [Citing BlackLab](https://blacklab.ivdnt.org/g
 
 ## Branches
 
-The default branch, **dev**, corresponds to the "bleeding edge" in-development version. It can offer new features and better performance, but could be less stable or polished.
+The default branch, **dev**, corresponds to the "bleeding edge" in-development version. It can offer new features and 
+better performance, but could be less stable or polished.
 
-There is also a [**maintenance**](https://github.com/instituutnederlandsetaal/BlackLab/tree/maintenance) branch where we backport bugfixes to the latest release.
+There is also a [**backports/5.x**](https://github.com/instituutnederlandsetaal/BlackLab/tree/backports/5.x) branch 
+where we backport bugfixes to the latest major version line.
 
 There are additional branches related to in-development features. These are intended to be short-lived and will be merged into dev.
 
