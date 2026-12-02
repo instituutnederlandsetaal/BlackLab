@@ -46,12 +46,6 @@ public class AuthManager {
             try {
                 authMethodProvider = PluginManager.type(AuthMethodProvider.class).get(authClass);
                 authObj = authMethodProvider.get(authMethodProvider.descriptor().validate(authParam));
-//                if (!authClass.contains(".")) {
-//                    // Allows us to abbreviate the built-in auth classes
-//                    authClass = "nl.inl.blacklab.server.auth." + authClass;
-//                }
-//                Class<? extends AuthMethod> cl = (Class<? extends AuthMethod>)Class.forName(authClass);
-//                authObj = cl.getConstructor(Map.class).newInstance(authParam);
             } catch (ConfigurationException e) {
                 throw e;
             } catch (Exception e) {

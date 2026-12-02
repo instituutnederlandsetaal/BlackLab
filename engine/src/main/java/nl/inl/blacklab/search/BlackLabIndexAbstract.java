@@ -417,9 +417,9 @@ public abstract class BlackLabIndexAbstract implements BlackLabIndexWriter, Blac
             throw new InvalidIndex("No index found in " + indexLocation, e);
         } catch (IllegalArgumentException e) {
             if (e.getMessage().contains("is in the future"))
-                throw new IndexVersionMismatch("Index appears to be created with a newer version.", e);
+                throw new IndexVersionMismatch("Index appears to be created with a newer version (" + e.getMessage() + ")", e);
             if (e.getMessage().contains("Codec with name"))
-                throw new IndexVersionMismatch("Error opening index, Codec not available; wrong BlackLab version?", e);
+                throw new IndexVersionMismatch("Error opening index; wrong BlackLab version? (" + e.getMessage() + ")", e);
             throw e;
         }
     }
