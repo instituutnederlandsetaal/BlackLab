@@ -13,6 +13,7 @@ import nl.inl.blacklab.plugins.param.PString;
 import nl.inl.blacklab.plugins.param.PluginParam;
 import nl.inl.blacklab.plugins.param.PluginParams;
 import nl.inl.blacklab.server.BlsMain;
+import nl.inl.blacklab.server.exceptions.ConfigurationException;
 import nl.inl.blacklab.server.lib.User;
 import nl.inl.blacklab.server.search.SearchManager;
 import nl.inl.blacklab.server.search.UserRequest;
@@ -56,8 +57,8 @@ public class AuthRequestValue extends AuthMethodProvider {
         String name = config.getString(parAttributeName, null); // deprecated, use "name"
         if (name == null)
             name = config.getString(parName, null);
-        if (name == null)
-            logger.error("AuthRequestAttribute: name parameter missing in blacklab-server.yaml");
+        if (StringUtils.isEmpty(name))
+            throw new ConfigurationException("AuthRequestAttribute: name parameter missing in blacklab-server.yaml");
         String valueKey = StringUtils.isEmpty(name) ? null : name;
 
         return new AuthMethod() {

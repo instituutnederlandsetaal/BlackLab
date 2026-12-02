@@ -63,8 +63,12 @@ public record PString(
     @Override
     public Object validate(Object raw) {
         String rawStr = raw.toString();
-        if (regex != null && !regex.matcher(rawStr).matches())
-            throw new InvalidPluginParameters(msgNamePrefix() + "value '" + rawStr + "' does not match regex /" + regex + "/: ");
+        if (regex != null && !regex.matcher(rawStr).matches()) {
+            if (rawStr.isEmpty())
+                throw new InvalidPluginParameters(msgNamePrefix() + "value is required");
+            throw new InvalidPluginParameters(
+                    msgNamePrefix() + "value '" + rawStr + "' does not match regex /" + regex + "/: ");
+        }
         if (rawStr.length() > maxLength)
             throw new InvalidPluginParameters(msgNamePrefix() + "value exceeds maximum length of " + maxLength + " characters: " + rawStr);
         return rawStr;
