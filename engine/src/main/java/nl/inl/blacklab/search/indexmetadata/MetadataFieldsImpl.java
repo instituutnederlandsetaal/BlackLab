@@ -176,7 +176,10 @@ public class MetadataFieldsImpl implements MetadataFieldsWriter, Freezable {
     private MetadataFieldImpl registerImplicit(BlackLabIndex index, String fieldName) {
         return implicitFields.computeIfAbsent(fieldName,
                 __ -> {
-                    logger.warn("Encountered undeclared metadata field '" + fieldName + "'. Make sure all metadata fields are declared.");
+                    if (index.indexMode()) {
+                        logger.warn("Encountered undeclared metadata field '" + fieldName
+                                + "'. unknownCondition/-Value will not work correctly for undeclared metadata fields.");
+                    }
                     MetadataFieldImpl mf = new MetadataFieldImpl(index, fieldName, FieldType.TOKENIZED, metadataFieldValuesFactory);
                     mf.putCustom("unknownCondition", defaultUnknownCondition());
                     mf.putCustom("unknownValue", defaultUnknownValue());
