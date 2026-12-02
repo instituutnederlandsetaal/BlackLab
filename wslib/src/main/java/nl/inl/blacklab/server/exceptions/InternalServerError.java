@@ -16,12 +16,12 @@ public class InternalServerError extends BlsException {
 
     public InternalServerError(String code) {
         this("Internal error", code, null);
-        logger.debug("INTERNAL ERROR " + internalErrorCode + " (no message)");
+        logger.debug("INTERNAL ERROR {} (no message)", internalErrorCode);
     }
 
     public InternalServerError(String msg, String internalErrorCode) {
         this(msg, internalErrorCode, null);
-        logger.debug("INTERNAL ERROR " + internalErrorCode + ":" + msg);
+        logger.debug("INTERNAL ERROR {}: {}", internalErrorCode, msg);
     }
 
     public InternalServerError(String msg, String internalErrorCode, Throwable cause) {
@@ -29,9 +29,9 @@ public class InternalServerError extends BlsException {
                 msg + (cause == null ? "" : " (" + cause + ")"), cause);
         this.internalErrorCode = internalErrorCode;
         String optCausePrompt = cause == null ? " (no cause given): " : ": ";
-        logger.error("INTERNAL ERROR {}{}{}", internalErrorCode, optCausePrompt, msg);
+        logger.debug("INTERNAL ERROR {}{}{}", internalErrorCode, optCausePrompt, msg);
         if (cause != null)
-            logger.error(cause);
+            logger.debug("Cause: ", cause);
     }
 
 }

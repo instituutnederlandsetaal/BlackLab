@@ -11,7 +11,7 @@ public class ConfigurationException extends InternalServerError {
     }
 
     public ConfigurationException(String msg, Throwable cause) {
-        super(msg + (cause == null ? "" : " (" + cause + ")"), "INTERR_CONFIG", cause);
+        super(msg, "INTERR_CONFIG", cause);
     }
 
 }
