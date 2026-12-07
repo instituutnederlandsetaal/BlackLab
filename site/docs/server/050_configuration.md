@@ -221,21 +221,15 @@ protocol:
 
 You can configure an authentication system in BlackLab. This does not take care of log in, sign up, etc., but only instructs BlackLab how to find the currently logged-in user (if there is one). This is useful if you want users to be able to create private corpora.
 
-`authentication.system.class` specifies the class that implements the authentication system. The different classes get the userId from different sources.
+You first need to know how your authentication system (e.g. [Shibboleth](https://en.wikipedia.org/wiki/Shibboleth_(software))) can pass the logged-in user to applications. Systems can often be configured to use an HTTP header or a servlet request attribute. How your system passes the information to applications determines the type of configuration you need for BlackLab.
 
-#### HTTP header, request parameter or servlet request attribute 
+`authentication.system.class` specifies the class that implements the authentication system. The different classes get the userId from different sources. The main built-in systems are `AuthHttpBasic` (HTTP Basic authentication), `AuthRequestValue` (HTTP header, servlet attribute or request parameter) and `AuthDebugFixed` (fixed login for testing).
 
-To read the user id from a HTTP request header, GET/POST parameter or servlet request attribute:
+::: tip
 
-```yaml
-authentication:
-    system:
-        class: AuthRequestValue
-        # header|parameter|attribute
-        type: attribute
-        # name of the header, parameter or attribute that contains the user id
-        name: userId
-```
+BlackLab Frontend will need to be configured separately, although it uses similar settings. See [here](https://blacklab-frontend.ivdnt.org/configuration/global_settings.html) (look for e.g. `auth.source.type`, `auth.source.name`, etc.).
+
+::: 
 
 #### HTTP Basic authentication
 
@@ -243,9 +237,9 @@ To get the user id using HTTP Basic Authentication, you can use the `AuthHttpBas
 
 Without any additional configuration, this will simply require that a user is logged in. You will have to ensure that the required HTTP header is set, e.g. by configuring Tomcat or a proxy server to check the user credentials.
 
-Alternatively, you can specify a fixed user id and password in the configuration file. BlackLab will check the HTTP Basic Authentication header against these credentials, and if they match, the user will be logged in as the specified user id. This is mainly useful for testing purposes. Note that if no password is given, any password is accepted!
+Alternatively, you can specify a fixed user id and password in the configuration file. BlackLab will check the HTTP Basic Authentication header against these credentials, and if they match, the user will be logged in as the specified user id. This is mainly useful for testing purposes. Note that if no password is configured, any password is accepted!
 
-By default, logging in is required for all requests. Set the `required` parameter to `false` to allow a user to search public corpora without logging in. This doesn't work with BlackLab Frontend, however.
+By default, logging in is required for all requests. Set the `required` parameter to `false` to allow a client to search public corpora without logging in. This doesn't work with BlackLab Frontend, however.
 
 ```yaml
 authentication:
@@ -255,10 +249,52 @@ authentication:
         password: secret123
 ```
 
+#### HTTP header 
 
-#### Fixed debug login
+To read the user id from a HTTP request header `BlackLabUserId`:
 
-For testing, `AuthDebugFixed` can be useful:
+```yaml
+authentication:
+    system:
+        class: AuthRequestValue
+        type: header
+        # HTTP header name
+        name: BlackLabUserId
+```
+
+Note that this can be unsafe because clients can send any HTTP header they want. You have to ensure that if a client sets this header, you don't just pass that to BlackLab but replace the client's value with the actual value from your authentication system.
+
+#### Servlet request attribute
+
+To read the user id from a servlet request attribute `userId`:
+
+```yaml
+authentication:
+    system:
+        class: AuthRequestValue
+        type: attribute
+        # name of the attribute that contains the user id
+        name: userId
+```
+
+#### Request parameter (DEBUG)
+
+To read the user id from a GET/POST parameter `user-id`:
+
+```yaml
+authentication:
+    system:
+        class: AuthRequestValue
+        type: parameter
+        # parameter name 
+        name: user-id
+```
+
+Note that this is generally unsafe because clients have full control over request parameters. Only use this for internal testing.
+
+#### Fixed login (DEBUG)
+
+For testing, `AuthDebugFixed` can be useful. To set `me@example.com` as the fixed logged-in user:
 
 ```yaml
 authentication:
@@ -267,7 +303,7 @@ authentication:
         userId: me@example.com
 ```
 
-With this, BlackLab will simply assume the specified user is always logged in. This is obviously not safe to use in production.
+With this, BlackLab will simply accept that the specified user is always logged in. This is obviously not suitable to use in production.
 
 To enable private user corpora, you also need to specify a `userIndexes` directory in which each user will get a subdirectory containing their corpora. See [User-managed corpora](/server/user-corpora) for more about this.
 
