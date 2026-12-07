@@ -1,11 +1,25 @@
 # Change Log
 
-## Changes in dev (future v6.0.0)
+## Changes in v6.0.0
 
 ### Changed
 
 - Upgraded to Java 21.
 - Upgraded to Lucene 10.
+
+## Changes in v5.1.0
+
+### Fixed
+
+- issue with double quote in regex
+- BLS: delete import format endpoint
+- properly log to Docker logs
+
+### Changed
+
+- only warn about undeclared metadata field in index mode. Explain the problem.
+- BLS: if authentication configuration is invalid, log an error and disable authentication rather than failing to start completely.
+- improve various error messages.
 
 ## Changes in v5.0.1
 
