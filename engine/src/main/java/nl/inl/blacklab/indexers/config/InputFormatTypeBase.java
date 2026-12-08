@@ -573,10 +573,27 @@ public abstract class InputFormatTypeBase extends InputFormatType {
                 // Add to the list of fragments for this annotated field.
                 if (start == end) // skip empty fragments (shouldn't normally happen, but it's possible)
                     return;
-                if (start < 0 || end < start)
-                    throw new InvalidInputFormatConfig("Invalid fragment token range: " + start + "-" + end);
+                if (start < 0 || end < start) {
+                    logger.error("Invalid fragment token range: {}-{} (metadata: {})", start, end, summarizeMetadata(metadata));
+                    return;
+                }
                 fragsPerField.computeIfAbsent(currentAnnotatedField.name(), __ -> new ArrayList<>())
                         .add(new Fragment(Span.between(start, end), metadata));
+            }
+
+            private String summarizeMetadata(Map<String, Collection<String>> metadata) {
+                // Summarize metadata for logging purposes, truncating long values
+                StringBuilder sb = new StringBuilder();
+                for (Map.Entry<String, Collection<String>> e: metadata.entrySet()) {
+                    sb.append(e.getKey()).append("=");
+                    String value = String.join(",", e.getValue()).replace("\n", "\\n");
+                    final int MAX_LEN = 50;
+                    if (value.length() > MAX_LEN) {
+                        value = value.substring(0, MAX_LEN) + "...";
+                    }
+                    sb.append(value).append("; ");
+                }
+                return sb.toString();
             }
 
             protected void ensureFragmentBehaviour(String field, Function<String, FragmentBehaviour> defaultValueProvider) {
