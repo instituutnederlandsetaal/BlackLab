@@ -3,16 +3,17 @@
 We're evolving the BlackLab REST API over time, using versioning.
 
 There's currently two supported versions:
-- `4.0`: default API for BlackLab 4.x, deprecated but still supported in BlackLab 5.x.
+- `4.0`: default API for BlackLab 4.x, deprecated but still supported in BlackLab 5.x and 6.x.
 - `5.0`: default API for BlackLab 5.0 and up. Corpus-related endpoints are now under `/corpora/CORPUSNAME/...` instead of `/CORPUSNAME/...`. Various inconsistencies have been cleaned up.
 
 To find out which API version your BLS defaults to, check the server info page (`/`). Look for the key `blacklabResponse.apiVersion`. BLS is using that API version by default.
 
 Don't worry, not every version of BlackLab will get a new API version. The intention is to keep API v5 for the next several major BlackLab versions.
 
-## Staying on the older API for now
+## Staying on the deprecated API v4 for now
 
-If you use BlackLab v5.0 and need time to migrate your client to the new API, you can keep using the older API v4 for now. Do note that BlackLab v6.0 will *only* support API v5.
+If you use BlackLab 5 or 6 and need time to migrate your client to API v5, you can keep using the older, deprecated API v4 for now.
+Do note that BlackLab v7.0 will *only* support API v5.
  
 The default API version can be set in the server configuration or on a per-request basis.
 
@@ -34,17 +35,19 @@ https://myserver/blacklab-server/?api=4
 https://myserver/blacklab-server/MY_CORPUS/hits?api=4&...
 ```
 
-## Migrating to the new API
+## API changes and migration
 
-### API changes from 4.0 to 5.0
+Below lists the differences between three API versions: API v3 (BlackLab 3-4), API v4 (BlackLab 4-6), API v5 (BlackLab 5 and higher).
 
-API v5.0 was introduced in BlackLab 4.0 and is the default API starting in BlackLab 5.0.
+### Changes from API v4 to API v5
+
+API v5 was introduced in BlackLab 4.0 and is the default API starting in BlackLab 5.0. It is intended to last for a number of major BlackLab releases.
 
 Note that the new endpoints (like `/corpora/CORPUSNAME/hits`) always "speak" API v5. So where we say "changed" or "removed" below, we usually mean that compared to the equivalent old endpoint (`/CORPUSNAME/hits`).
 
 #### Removed
 
-All these were deprecated in API v4.0, and v5.0 removes them:
+All these were deprecated in API v4, and v5 removes them:
 
 - Server info page removed the `indices` key. Use `corpora` instead.
 - Document info page (`/docs/DOC_PID`) and results pages no longer include `metadataFieldDisplayNames`, `metadataFieldGroups` or `docFields`. This information can be found on the corpus info page and need not be sent with each document info request.
@@ -53,7 +56,7 @@ All these were deprecated in API v4.0, and v5.0 removes them:
 
 #### Changed
 
-These are breaking changes compared to v4.0. Make sure you update your client accordingly.
+These are breaking changes compared to API v4. Make sure you update your client accordingly.
 
 - Starting with BlackLab 5.0, old endpoints related to corpora (e.g. `/blacklab-server/MY_CORPUS/hits?...`) will fail with a descriptive error unless you explicitly specify `api=4` or configure the default API version to be 4. Prefer using the new `/blacklab-server/corpora/MY_CORPUS/hits?...` endpoints that were introduced in BlackLab 4. These endpoints can only 'speak' API v5.
 - All XML responses:
@@ -75,7 +78,7 @@ These are breaking changes compared to v4.0. Make sure you update your client ac
 
 Below are all the differences between API version 3.0 (up to BlackLab 3.x) and 4.0 (from BlackLab 4.0).
 
-API v4.0 was intended to prepare for API v5.0 by adding alternative keys to several responses (e.g. `corpora` on server info page, `matchInfos` in hits response). The original keys are still present for backwards compatibility, but they are deprecated and API v5.0 removes them.
+API v4 was intended to prepare for API v5 by adding alternative keys to several responses (e.g. `corpora` on server info page, `matchInfos` in hits response). The original keys are still present for backwards compatibility, but they are deprecated and API v5 removes them.
 
 #### Changed
 
@@ -124,22 +127,3 @@ These features still work for now, but will be removed in the future.
   - sort/group properties `wordleft`,`wordright`. Use `before`/`after` instead with `1` as the number of tokens, e.g. `before:lemma:i:1` instead of `wordleft:lemma:i`.
   - The `captureGroups` response key. Use `matchInfos` instead.
 - The old `/CORPUSNAME/...` endpoints. Use the new `/corpora/CORPUSNAME/...` endpoints (that respond with API v5 responses) instead.
-
-
-## API support roadmap
-
-This is how we intend to evolve BlackLab Server and Frontend with respect to API version support:
-
-- [x] **BlackLab v4.x**
-    - [x] add API v4 (adds endpoints, transitional; default API)
-    - [x] add API v5 experimental (enforces exclusive use of new endpoints)
-- [x] **BlackLab Frontend v4.x**
-    - [x] works with BlackLab 4.x, uses API v5
-- [ ] **BlackLab v5.0**:
-    - [x] API v5 is the default.
-    - [x] API v4 is still supported but considered deprecated.
-    - [x] API v3 was removed.
-- [ ] **BlackLab Frontend v5.0**:
-    - [ ] works with BlackLab 4/5/6, uses API v5
-- [ ] **BlackLab v6.0**:
-    - [ ] only support API v5.
