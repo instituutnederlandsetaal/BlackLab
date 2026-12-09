@@ -309,7 +309,7 @@ public class ResponseStreamer {
         ds.startMap();
         {
             if (isNewApi) {
-                // New API: separate metadata from other info
+                // API v5: separate metadata from other info
                 ds.startEntry("metadata").startMap();
                 documentMetadataEntries(docInfo);
                 ds.endMap().endEntry();
@@ -418,6 +418,8 @@ public class ResponseStreamer {
     public void summaryCommonFields(ResultSummaryCommonFields summaryFields) throws BlsException {
         ParamsForResponse params = summaryFields.getParamsForResponse();
 
+        optDeprecatedApiEntry();
+
         ds.startEntry(KEY_PARAMS).startMap();
         if (isNewApi) {
             // Include parameters as the "correct" type
@@ -524,6 +526,13 @@ public class ResponseStreamer {
 
     }
 
+    private void optDeprecatedApiEntry() {
+        if (!isNewApi) {
+            // BlackLab 6 will include a warning key if you use deprecated API v4.
+            ds.entry("WARNING_DEPRECATED_API", "You are using the deprecated API v4 which will be removed in the next major BlackLab version. Please update your client to use API v5. See https://blacklab.ivdnt.org/server/rest-api/miscellaneous/api-versions.html for details.");
+        }
+    }
+
     private void summaryGroupStats(ResultGroups groups) {
         if (groups != null) {
             ds.entry(KEY_NUMBER_OF_GROUPS, groups.size());
@@ -533,7 +542,7 @@ public class ResponseStreamer {
 
     private void summaryWindow(WindowStats window) {
         if (isNewApi) {
-            // New API: group related values
+            // API v5: group related values
             ds.startEntry(KEY_WINDOW).startMap();
             {
                 ds.entry("firstResult", window.first());
@@ -577,7 +586,7 @@ public class ResponseStreamer {
 
         CorpusSize subcorpusSize = result.subcorpusSize();
         if (isNewApi) {
-            // New API v5+: group related values
+            // API v5: group related values
             ds.startEntry(KEY_SUMMARY_RESULTS_STATS).startMap();
             {
                 {
@@ -632,7 +641,7 @@ public class ResponseStreamer {
         DocResults docResults = result.getDocResults();
         ResultsStats resultsStats = docResults.resultsStats();
         if (isNewApi) {
-            // New API v5+: group related values
+            // API v5: group related values
             ds.startEntry(KEY_SUMMARY_RESULTS_STATS).startMap();
             {
                 stats(KEY_STATS_PROCESSED, true, docResults.getNumberOfHits(),
@@ -1473,6 +1482,7 @@ public class ResponseStreamer {
         ds.startMap();
         {
             ds.entry("apiVersion", apiVersion.toString());
+            optDeprecatedApiEntry();
             ds.entry(KEY_BLACKLAB_BUILD_TIME, BlackLab.buildTime())
                     .entry(KEY_BLACKLAB_VERSION, BlackLab.version());
             String buildScmRevision = BlackLab.getBuildScmRevision();
@@ -1504,7 +1514,7 @@ public class ResponseStreamer {
         ds.endMap();
     }
 
-    /** New API corpus info */
+    /** API v5 corpus info */
     public void corpusInfoEntry(ResultIndexStatus corpusStatus, boolean includeCustom) {
         Index index = corpusStatus.getIndex();
         IndexMetadata indexMetadata = corpusStatus.getMetadata();
@@ -1530,7 +1540,7 @@ public class ResponseStreamer {
         customInfoEntry(custom, Collections.emptyList());
     }
 
-    /** New API custom props for corpus/field (e.g. displayName, description, etc.) */
+    /** API v5 custom props for corpus/field (e.g. displayName, description, etc.) */
     private void customInfoEntry(CustomProps custom, List<String> includeKeys) {
         if (includeKeys == null)
             includeKeys = Collections.emptyList();
@@ -1570,6 +1580,7 @@ public class ResponseStreamer {
         IndexMetadata metadata = result.getMetadata();
         ds.startMap();
         {
+            optDeprecatedApiEntry();
             ds.entry(KEY_CORPUS_NAME, result.getProgress().getIndex().getId());
 
             if (isNewApi) {
@@ -1599,7 +1610,7 @@ public class ResponseStreamer {
                     .entry("timeModified", metadata.timeModified())
                     .endMap().endEntry();
 
-            // New API; all except pidField moved to custom
+            // API v5; all except pidField moved to custom
             MetadataField pidField = metadata.metadataFields().pidField();
             ds.entry(MetadataFields.SPECIAL_FIELD_SETTING_PID, pidField == null ? "" : pidField.name());
             if (!isNewApi) {

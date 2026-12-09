@@ -180,7 +180,7 @@ public abstract class RequestHandler {
         String urlPathInfo = userRequest.getUrlPathInfo();
         boolean resourceOrPathGiven = !urlResource.isEmpty() || !urlPathInfo.isEmpty();
         boolean isNewCorporaEndpoint = userRequest.isNewCorporaEndpoint(); // /corpora/... in API v4+
-        boolean isApiV5 = userRequest.apiVersion().getMajor() >= 5; // Enforce using only the new API?
+        boolean isApiV5 = userRequest.apiVersion().getMajor() >= 5; // Enforce using API v5?
         if (!isNewCorporaEndpoint && !indexName.isEmpty() && !TOP_LEVEL_ENDPOINTS.contains(indexName) && isApiV5) {
             throw new BadRequest("API_URL_MISMATCH", "You're using an old URL (/CORPUSNAME/...), " +
                     "but the API is set to 5 (the default for this BlackLab version). Either update the URL to " +
@@ -385,7 +385,7 @@ public abstract class RequestHandler {
 
     private final String clientIp;
 
-    /** Is this a new API request? (/corpora/... in API v4+)
+    /** Is this an API v5 endpoint? (/corpora/... in API v4+)
      * These endpoints were added in API v4+ and use a new version of the API.
      * They replace the old index-related endpoints in API v5.
      * You can test this already, using api=exp (or set in config file)

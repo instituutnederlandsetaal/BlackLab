@@ -37,7 +37,6 @@ public class ResponseConverter {
         nl.inl.blacklab.search.indexmetadata.AnnotatedField in = raf.getFieldDesc();
         AnnotatedField out = new AnnotatedField(in.name());
 
-        // TODO custom (new API)
         CustomProps custom = in.custom();
         if (isNewApi) {
             if (includeCustom)

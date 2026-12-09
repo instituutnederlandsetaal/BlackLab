@@ -50,7 +50,7 @@ public class UserRequestBls implements UserRequest {
             this.isNewCorporaEndpoint = true;
         }
         if (servletPath.startsWith("corpora/")) {
-            // Strip "corpora/" prefix, but remember it (new API)
+            // Strip "corpora/" prefix, but remember it (API v5)
             servletPath = servletPath.substring("corpora/".length());
             this.isNewCorporaEndpoint = true;
         }
