@@ -14,11 +14,13 @@
 - issue with double quote in regex
 - BLS: delete import format endpoint
 - properly log to Docker logs
+- report and skip invalid metadata fragments while indexing (instead of crashing)
 
 ### Changed
 
 - only warn about undeclared metadata field in index mode. Explain the problem.
 - BLS: if authentication configuration is invalid, log an error and disable authentication rather than failing to start completely.
+- improve authentication documentation.
 - improve various error messages.
 
 ## Changes in v5.0.1
