@@ -202,6 +202,7 @@ public abstract class BLSpanQuery extends SpanQuery implements SpanGuaranteeGive
         return this; // by default, don't do any optimization
     }
 
+    @Override
     public abstract BLSpanQuery rewrite(IndexSearcher searcher) throws IOException;
 
     @Override
