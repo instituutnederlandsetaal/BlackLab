@@ -70,7 +70,7 @@ public final class RequestHits {
     private final WindowSettings windowSettings;
     private final String facetDesc;
     private final boolean calculateCollocations;
-    private final Boolean sensitive;
+    private final MatchSensitivity sensitivity;
     private final boolean useCache;
     private final boolean waitForTotal;
     private final boolean includeSubcorpusSize;
@@ -101,7 +101,7 @@ public final class RequestHits {
      * @param windowSettings Settings for the window of hits to return
      * @param facetDesc      Description of the facets to calculate
      * @param calculateCollocations Whether to calculate collocations [DEPRECATED, use /collocations endpoint instead]
-     * @param sensitive      Whether collocations should be case-sensitive [DEPRECATED]
+     * @param sensitivity    Sensitivity for old collocations
      * @param useCache       Use the results cache or ignore it for this query?
      * @param waitForTotal   Wait for the total count to be calculated before returning results?
      * @param includeSubcorpusSize Whether to include the size of the subcorpus
@@ -132,7 +132,7 @@ public final class RequestHits {
             WindowSettings windowSettings,
             String facetDesc,
             boolean calculateCollocations, // (OLD collocations)
-            Boolean sensitive, // (OLD collocations)
+            MatchSensitivity sensitivity, // (OLD collocations)
             boolean useCache,
             boolean waitForTotal,
             boolean includeSubcorpusSize,
@@ -161,7 +161,7 @@ public final class RequestHits {
         this.windowSettings = windowSettings;
         this.facetDesc = facetDesc;
         this.calculateCollocations = calculateCollocations;
-        this.sensitive = sensitive;
+        this.sensitivity = sensitivity;
         this.useCache = useCache;
         this.waitForTotal = waitForTotal;
         this.includeSubcorpusSize = includeSubcorpusSize;
@@ -366,7 +366,7 @@ public final class RequestHits {
                 ParamUtil.windowSettings(qpar, isCsv),
                 qpar.opt(WsParam.FACETS).orElse(null),
                 qpar.get(WsParam.CALCULATE_STATS).equals("colloc"),
-                qpar.optBool(WsParam.SENSITIVE).orElse(null),
+                ParamUtil.sensitivity(qpar),
                 ParamUtil.useCache(qpar.getBool(WsParam.USE_CACHE), qpar.debugMode()),
                 qpar.getBool(WsParam.WAIT_FOR_TOTAL_COUNT),
                 ParamUtil.includeSubcorpusSize(qpar),
@@ -394,7 +394,7 @@ public final class RequestHits {
                 searchField, pattern, pattern,
                 adjustHits, withSpans, filterQuery, searchSettings, propFilter, viewGroup, sampleParams,
                 contextSettings, sortBy, groupBy, groupScorer, sortGroupsBy,
-                includeGroupContents, windowSettings, facetDesc, calculateCollocations, sensitive, useCache,
+                includeGroupContents, windowSettings, facetDesc, calculateCollocations, sensitivity, useCache,
                 waitForTotal, includeSubcorpusSize, explain, hitsResponseSettings, metadataToInclude,
                 isCsv, csvSettings, paramsForResponse);
     }
@@ -514,8 +514,8 @@ public final class RequestHits {
         return calculateCollocations;
     }
 
-    public Boolean sensitive() {
-        return sensitive;
+    public MatchSensitivity sensitivity() {
+        return sensitivity;
     }
 
     public boolean useCache() {
@@ -580,7 +580,7 @@ public final class RequestHits {
                 Objects.equals(this.windowSettings, that.windowSettings) &&
                 Objects.equals(this.facetDesc, that.facetDesc) &&
                 this.calculateCollocations == that.calculateCollocations &&
-                Objects.equals(this.sensitive, that.sensitive) &&
+                Objects.equals(this.sensitivity, that.sensitivity) &&
                 this.useCache == that.useCache &&
                 this.waitForTotal == that.waitForTotal &&
                 this.includeSubcorpusSize == that.includeSubcorpusSize &&
@@ -596,7 +596,7 @@ public final class RequestHits {
     public int hashCode() {
         return Objects.hash(searchField, pattern, patternOriginal, adjustHits, withSpans, filterQuery, searchSettings,
                 propFilter, viewGroup, sampleParams, contextSettings, sortBy, groupBy, groupScorer, sortGroupsBy,
-                includeGroupContents, windowSettings, facetDesc, calculateCollocations, sensitive, useCache,
+                includeGroupContents, windowSettings, facetDesc, calculateCollocations, sensitivity, useCache,
                 waitForTotal, includeSubcorpusSize, explain, hitsResponseSettings, metadataToInclude, isCsv,
                 csvSettings, paramsForResponse);
     }
@@ -623,7 +623,7 @@ public final class RequestHits {
                 "windowSettings=" + windowSettings + ", " +
                 "facetDesc=" + facetDesc + ", " +
                 "calculateCollocations=" + calculateCollocations + ", " +
-                "sensitive=" + sensitive + ", " +
+                "sensitivity=" + sensitivity + ", " +
                 "useCache=" + useCache + ", " +
                 "waitForTotal=" + waitForTotal + ", " +
                 "includeSubcorpusSize=" + includeSubcorpusSize + ", " +

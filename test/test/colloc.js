@@ -18,7 +18,7 @@ function expectCollocUnchanged(testName, params) {
                 api: constants.TEST_API_VERSION,
                 calc: 'colloc',
                 context: 10,
-                sensitive: 'false',
+                sensitivity: 'insensitive',
                 ...params
             })
             .set('Accept', 'application/json')

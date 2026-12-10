@@ -89,7 +89,8 @@ public enum WsParam {
 
     // for term frequency
     ANNOTATION("annotation"),
-    SENSITIVE("sensitive", Type.BOOLEAN),
+    SENSITIVE("sensitive", Type.BOOLEAN), // deprecated; use SENSITIVITY
+    SENSITIVITY("sensitivity"),
     TERMS("terms"),
 
     // How to execute request

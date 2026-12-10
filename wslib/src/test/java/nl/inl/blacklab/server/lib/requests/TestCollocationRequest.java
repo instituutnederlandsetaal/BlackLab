@@ -11,6 +11,7 @@ import org.junit.Test;
 import nl.inl.blacklab.mocks.MockBlackLabIndex;
 import nl.inl.blacklab.resultproperty.HitGroupPropertyScore;
 import nl.inl.blacklab.search.indexmetadata.AnnotatedField;
+import nl.inl.blacklab.search.indexmetadata.MatchSensitivity;
 import nl.inl.blacklab.search.textpattern.CompleteQuery;
 import nl.inl.blacklab.search.textpattern.TextPattern;
 import nl.inl.blacklab.server.config.BLSConfig;
@@ -43,6 +44,18 @@ public class TestCollocationRequest {
             return index;
         throw new BadRequest("UNKNOWN_CORPUS", "Unknown corpus: " + corpusName);
     };
+
+    @Test
+    public void testOldCollocationSensitivity() {
+        RequestHits hits = RequestHits.fromParams(params(Map.of(WsParam.SENSITIVITY, "ci",
+                WsParam.SENSITIVE, "true")), false, null);
+        Assert.assertEquals(MatchSensitivity.CASE_INSENSITIVE, RequestOldCollocations.fromHitsRequest(hits).sensitivity());
+        Assert.assertEquals(MatchSensitivity.CASE_INSENSITIVE, hits.withPattern(hits.pattern()).sensitivity());
+        RequestHits legacy = RequestHits.fromParams(params(Map.of(WsParam.SENSITIVE, "true")), false, null);
+        Assert.assertEquals(MatchSensitivity.SENSITIVE, RequestOldCollocations.fromHitsRequest(legacy).sensitivity());
+        RequestHits defaults = RequestHits.fromParams(params(Map.of()), false, null);
+        Assert.assertEquals(MatchSensitivity.INSENSITIVE, RequestOldCollocations.fromHitsRequest(defaults).sensitivity());
+    }
 
     @Test
     public void testRelationScorerDirection() {
