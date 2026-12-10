@@ -586,7 +586,7 @@ public class WebserviceOperations {
             @Override
             public synchronized boolean errorOccurred(Throwable e, String path, File f) {
                 super.errorOccurred(e, path, f);
-                indexErr[0] = e.getMessage() + " in " + path;
+                indexErr[0] = IndexListener.getIndexingErrorMessage(e, path);
                 return false; // Don't continue indexing
             }
         });

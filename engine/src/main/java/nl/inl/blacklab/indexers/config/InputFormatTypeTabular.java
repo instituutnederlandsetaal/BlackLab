@@ -15,7 +15,6 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.apache.commons.csv.CSVRecord;
 
-import nl.inl.blacklab.exceptions.BlackLabException;
 import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 import nl.inl.blacklab.exceptions.InvalidInputFormatConfig;
 import nl.inl.blacklab.exceptions.MalformedInputFile;
@@ -163,7 +162,7 @@ public class InputFormatTypeTabular extends InputFormatTypeTabularBase {
                     inputReader = reader instanceof BufferedReader ? (BufferedReader) reader : new BufferedReader(reader);
                     records = tabularFormat.parse(inputReader);
                 } catch (IOException e) {
-                    throw BlackLabException.wrapRuntime(e);
+                    throw new ErrorIndexingFile(e);
                 }
             }
 
@@ -179,7 +178,7 @@ public class InputFormatTypeTabular extends InputFormatTypeTabularBase {
                     if (inputReader != null)
                         inputReader.close();
                 } catch (IOException e) {
-                    throw BlackLabException.wrapRuntime(e);
+                    throw new ErrorIndexingFile(e);
                 }
             }
 

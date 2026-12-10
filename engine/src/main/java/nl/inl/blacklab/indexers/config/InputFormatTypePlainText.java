@@ -6,7 +6,6 @@ import java.io.Reader;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import nl.inl.blacklab.exceptions.BlackLabException;
 import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 import nl.inl.blacklab.exceptions.InvalidInputFormatConfig;
 import nl.inl.blacklab.index.DocWriter;
@@ -52,7 +51,7 @@ public class InputFormatTypePlainText extends InputFormatTypeConfig {
                 try {
                     reader.close();
                 } catch (IOException e) {
-                    throw BlackLabException.wrapRuntime(e);
+                    throw new ErrorIndexingFile(e);
                 }
             }
 
