@@ -67,6 +67,21 @@ public class ParamUtil {
     /** utility class */
     private ParamUtil() {}
 
+    /** Explicitly requested sensitivity, or null if neither parameter was supplied. */
+    public static MatchSensitivity sensitivity(QueryParams qpar) {
+        Optional<String> value = qpar.opt(WsParam.SENSITIVITY);
+        if (value.isPresent()) {
+            try {
+                return MatchSensitivity.fromName(value.get());
+            } catch (IllegalArgumentException e) {
+                throw new BadRequest("INVALID_SENSITIVITY", "Unknown sensitivity: " + value.get());
+            }
+        }
+        return qpar.optBool(WsParam.SENSITIVE)
+                .map(sensitive -> sensitive ? MatchSensitivity.SENSITIVE : MatchSensitivity.INSENSITIVE)
+                .orElse(null);
+    }
+
     /** Resolve the index a request wants to access */
     public static BlackLabIndex index(String corpusName) {
         return QueryParams.DEFAULT_INDEX_RESOLVER.resolve(corpusName);

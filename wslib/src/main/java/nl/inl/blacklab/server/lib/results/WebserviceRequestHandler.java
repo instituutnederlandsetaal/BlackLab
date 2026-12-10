@@ -70,7 +70,7 @@ public class WebserviceRequestHandler {
                     request.relSeparateSpans(), request.relOnlySpans());
             ResultRelations relations = new ResultRelations(reqRel);
             ResultAnnotatedField resultAnnotatedField = WebserviceOperations.annotatedField(fieldDesc,
-                    request.listValuesFor(), limitValues, true, relations);
+                    request.listValuesFor(), limitValues, request.sensitivity(), true, relations);
             rs.annotatedField(resultAnnotatedField, includeCustomInfo);
         } else if (indexMetadata.metadataFields().exists(fieldName)) {
             // Metadata field

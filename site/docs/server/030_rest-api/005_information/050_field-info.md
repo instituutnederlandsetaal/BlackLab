@@ -12,7 +12,15 @@ Metadata about a field, including indexing settings, field values and more. For 
 |---------------|-------------------------------------------------------------------------------------|
 | `listvalues`  | Comma-separated list of annotations we want to list the values for, or `*` for all. |
 | `limitvalues` | Maximum number of values to return. Default: `200`                                  |
+| `sensitivity` | Sensitivity used for annotation values; see below.                                  |
+| `sensitive`   | Deprecated boolean alternative to `sensitivity`.                                     |
 | `relclasses`  | Relation classes to return. Default: all                                            |
+
+`sensitivity` accepts `sensitive` (`s`), `insensitive` (`i`), `case_insensitive` (`ci`) or
+`diacritics_insensitive` (`di`). The requested variant must be indexed for each listed annotation.
+If omitted, the insensitive variant is used when available, otherwise the sensitive variant.
+If both parameters are supplied, `sensitivity` takes precedence. For example,
+`?listvalues=word&sensitivity=s` returns the original case and diacritics.
 
 Terms and frequencies will be returned under the `terms` key (API `v4+`) or `values` key (old API). `valueListComplete` will indicate if all values are listed. Frequencies are only valid if the list is complete (if not, all frequencies will have the value 1).
 

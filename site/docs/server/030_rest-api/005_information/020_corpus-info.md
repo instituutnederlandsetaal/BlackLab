@@ -10,6 +10,8 @@ Return the corpus metadata, including size, document format, annotated and metad
 |----------------------|--------------------------------------------------------------------------------------------------------------|
 | `limitvalues`        | Maximum number of values to return for fields. Default: `200`                                                |
 | `listvalues`         | Annotations to list the values for. Default: none                                                            |
+| `sensitivity`        | Sensitivity for annotation values; see [field information](field-info.md).                                   |
+| `sensitive`          | Deprecated boolean alternative to `sensitivity`.                                                            |
 | `listmetadatavalues` | Metadata fields to list the values for. Default: all                                                         |
 | `custom`             | **(API `v5`)** Whether to include custom properties like `displayName`, `description`, etc. Default: `false` |
 

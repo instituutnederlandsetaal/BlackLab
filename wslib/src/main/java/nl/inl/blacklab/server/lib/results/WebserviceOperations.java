@@ -279,9 +279,7 @@ public class WebserviceOperations {
      */
     public static TermFrequencyList getCollocations(RequestOldCollocations requestOldCollocations, HitResults hitResults) {
         Annotation annotation = hitResults.field().mainAnnotation();
-        MatchSensitivity sensitivity = requestOldCollocations.sensitive() ?
-                MatchSensitivity.SENSITIVE :
-                MatchSensitivity.INSENSITIVE;
+        MatchSensitivity sensitivity = requestOldCollocations.sensitivity();
         ensureHasSensitivity(annotation, sensitivity);
         ContextSize contextSize = requestOldCollocations.contextSize();
         return hitResults.collocations(annotation, contextSize, sensitivity, true);
@@ -378,23 +376,27 @@ public class WebserviceOperations {
      * @param index index
      * @param annotation annotation to get values for
      * @param limitValues maximum number of values to return, or -1 for default
+     * @param sensitivity requested sensitivity, or null for the default
      * @return values for this annotation
      */
-    public static TruncatableFreqList getAnnotationValues(BlackLabIndex index, Annotation annotation, long limitValues) {
+    public static TruncatableFreqList getAnnotationValues(BlackLabIndex index, Annotation annotation, long limitValues,
+            MatchSensitivity sensitivity) {
         long effectiveLimit = limitValues < 0 ? MAX_FIELD_VALUES_TO_RETURN : limitValues;
+
+        if (sensitivity == null)
+            sensitivity = annotation.hasSensitivity(MatchSensitivity.INSENSITIVE) ?
+                    MatchSensitivity.INSENSITIVE : MatchSensitivity.SENSITIVE;
+        ensureHasSensitivity(annotation, sensitivity);
+        AnnotationSensitivity as = annotation.sensitivity(sensitivity);
+        String luceneField = as.luceneField();
 
         // Check cache first
         FreqListCache freqListCache = index.freqListCache();
-        TruncatableFreqList cached = freqListCache.get(annotation.name(), effectiveLimit);
+        TruncatableFreqList cached = freqListCache.get(luceneField, effectiveLimit);
         if (cached != null)
             return cached;
 
         final TruncatableFreqList terms = new TruncatableFreqList(effectiveLimit);
-        MatchSensitivity sensitivity = annotation.hasSensitivity(MatchSensitivity.INSENSITIVE) ?
-                MatchSensitivity.INSENSITIVE :
-                MatchSensitivity.SENSITIVE;
-        AnnotationSensitivity as = annotation.sensitivity(sensitivity);
-        String luceneField = as.luceneField();
         if (annotation.isRelationAnnotation()) {
             throw new IllegalArgumentException("Spans (tags) and relations are reported in the relations section.");
         } else {
@@ -403,7 +405,7 @@ public class WebserviceOperations {
         }
 
         // Store in cache for future requests
-        freqListCache.put(annotation.name(), terms);
+        freqListCache.put(luceneField, terms);
 
         return terms;
     }
@@ -660,14 +662,15 @@ public class WebserviceOperations {
     }
 
     public static ResultAnnotatedField annotatedField(AnnotatedField fieldDesc,
-            Collection<String> listValuesFor, long limitValues, boolean includeIndexName, ResultRelations relations) {
+            Collection<String> listValuesFor, long limitValues, MatchSensitivity sensitivity,
+            boolean includeIndexName, ResultRelations relations) {
         Map<String, ResultAnnotationInfo> annotInfos = new LinkedHashMap<>();
         boolean all = listValuesFor.contains("*");
         BlackLabIndex index = fieldDesc.index();
         for (Annotation annotation: fieldDesc.annotations()) {
             boolean showValues = (all || listValuesFor.contains(annotation.name())) &&
                     !annotation.isRelationAnnotation(); // spans/relations are reported separately
-            ResultAnnotationInfo ai = new ResultAnnotationInfo(index, annotation, showValues, limitValues);
+            ResultAnnotationInfo ai = new ResultAnnotationInfo(index, annotation, showValues, limitValues, sensitivity);
             annotInfos.put(annotation.name(), ai);
         }
         return new ResultAnnotatedField(index, includeIndexName ? index.name() : null, fieldDesc, annotInfos, relations);
@@ -705,7 +708,7 @@ public class WebserviceOperations {
         List<ResultAnnotatedField> afs = new ArrayList<>();
         for (AnnotatedField field: metadata.annotatedFields()) {
             ResultRelations relations = new ResultRelations(req.relations().withAnnotatedField(field));
-            afs.add(annotatedField(field, req.listValuesFor(), req.limitValues(), false, relations));
+            afs.add(annotatedField(field, req.listValuesFor(), req.limitValues(), req.sensitivity(), false, relations));
         }
         afs.sort(ResultAnnotatedField::compare);
         List<ResultMetadataField> mfs = new ArrayList<>();
