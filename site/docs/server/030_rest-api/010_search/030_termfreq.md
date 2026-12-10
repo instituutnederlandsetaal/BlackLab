@@ -14,15 +14,14 @@ The rest of this page is kept for reference for now.
 
 #### Parameters
 
-| Parameter    | Description                                                                                                                                                                                                                                                       |
-|--------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `annotation` | annotation to get term frequencies for. Default: main annotation (usually `word`)                                                                                                                                                                                 |
-| `sensitivity` | Sensitivity of the indexed annotation: `sensitive` (`s`), `insensitive` (`i`), `case_insensitive` (`ci`) or `diacritics_insensitive` (`di`). By default, use the insensitive variant if available, otherwise the sensitive variant. |
-| `sensitive`  | Deprecated boolean alternative to `sensitivity`. If both are supplied, `sensitivity` takes precedence. |
-| `first`      | first result (0-based) to return. Use this to get a page of results from the total set. Default: `0`                                                                                                                                                              |
-| `number`     | maximum number to return. Default: `20`.<br/>**NOTE:** this value is limited by the `parameters.pageSize.max` [setting](/server/configuration.md#parameters) in `blacklab-server.yaml`. Pass `-1` to get the maximum allowed.                                     |
-| `filter`     | [Lucene Query Language](https://lucene.apache.org/core/8_8_1/queryparser/org/apache/lucene/queryparser/classic/package-summary.html#package.description) document filter query                                                                                    |
-| `terms`      | comma-separated list of terms for which to get the frequencies. Default: all terms                                                                                                                                                                                |
+| Parameter     | Description                                                                                                                                                                                                                         |
+|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `annotation`  | annotation to get term frequencies for. Default: main annotation (usually `word`)                                                                                                                                                   |
+| `sensitivity` | Sensitivity of the indexed annotation. See [corpus information](../information/corpus-info) |
+| `first`       | first result (0-based) to return. Use this to get a page of results from the total set. Default: `0`                                                                                                                                |
+| `number`      | maximum number to return. Default: `20`.<br/>**NOTE:** this value is limited by the `parameters.pageSize.max` [setting](/server/configuration.md#parameters) in `blacklab-server.yaml`. Pass `-1` to get the maximum allowed.       |
+| `filter`      | [Lucene Query Language](https://lucene.apache.org/core/8_8_1/queryparser/org/apache/lucene/queryparser/classic/package-summary.html#package.description) document filter query                                                      |
+| `terms`       | comma-separated list of terms for which to get the frequencies. Default: all terms                                                                                                                                                  |
 
 **NOTE:** this operation always has to find the frequencies for all terms, even if it only needs to return one page.
 Hence there is no `waitfortotal` parameter like `/hits` and `/docs` operations have (you always have to wait). Results
