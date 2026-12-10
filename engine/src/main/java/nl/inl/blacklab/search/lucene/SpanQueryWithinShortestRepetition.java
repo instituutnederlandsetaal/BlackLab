@@ -90,10 +90,10 @@ public class SpanQueryWithinShortestRepetition extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        BLSpanQuery producer = clauses.get(0).rewrite(reader);
-        BLSpanQuery filter = clauses.get(1).rewrite(reader);
-        BLSpanQuery relations = clauses.get(2).rewrite(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        BLSpanQuery producer = clauses.get(0).rewrite(searcher);
+        BLSpanQuery filter = clauses.get(1).rewrite(searcher);
+        BLSpanQuery relations = clauses.get(2).rewrite(searcher);
         if (producer != clauses.get(0) || filter != clauses.get(1)) {
             SpanQueryWithinShortestRepetition result = new SpanQueryWithinShortestRepetition(producer, filter,
                     relations, captureRelsAs, adjustLeading, adjustTrailing);

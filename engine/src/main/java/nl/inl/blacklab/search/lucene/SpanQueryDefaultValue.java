@@ -27,7 +27,7 @@ public class SpanQueryDefaultValue extends BLSpanQuery {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
         return SpanQueryAnyToken.anyNGram(context, luceneField);
     }
 

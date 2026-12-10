@@ -83,9 +83,9 @@ public class SpanQueryFromFragments extends BLSpanQuery {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        Query frRewr = fragmentQuery.rewrite(new IndexSearcher(reader));
-        BLSpanQuery hitsRewr = hitsInFragments == null ? null : hitsInFragments.rewrite(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        Query frRewr = fragmentQuery.rewrite(searcher);
+        BLSpanQuery hitsRewr = hitsInFragments == null ? null : hitsInFragments.rewrite(searcher);
         if (frRewr != fragmentQuery || hitsRewr != hitsInFragments) {
             return new SpanQueryFromFragments(context, frRewr, hitsRewr, behaviour);
         }

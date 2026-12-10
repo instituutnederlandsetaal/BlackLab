@@ -249,7 +249,7 @@ public class SpanQueryAnyToken extends BLSpanQuery {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) {
+    public BLSpanQuery rewrite(IndexSearcher searcher) {
         return this;
     }
 

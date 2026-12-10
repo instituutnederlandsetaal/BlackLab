@@ -234,7 +234,7 @@ public final class BLSpanOrQuery extends BLSpanQuery {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
 
         // Flatten nested OR queries.
         // This doesn't change the query because the OR operator is associative.
@@ -244,7 +244,7 @@ public final class BLSpanOrQuery extends BLSpanQuery {
         List<BLSpanQuery> rewrittenCl = new ArrayList<>();
         for (SpanQuery ch : inner.getClauses()) {
             BLSpanQuery child = (BLSpanQuery) ch;
-            BLSpanQuery rewritten = child.rewrite(reader);
+            BLSpanQuery rewritten = child.rewrite(searcher);
             if (rewritten instanceof BLSpanOrQuery) {
                 // Flatten.
                 // Child OR operation we want to flatten into this OR operation.
@@ -286,7 +286,7 @@ public final class BLSpanOrQuery extends BLSpanQuery {
             if (rewrittenCl.size() == 1)
                 return rewrittenCl.get(0).inverted();
 
-            return (new SpanQueryAnd(rewrittenCl).inverted()).rewrite(reader);
+            return (new SpanQueryAnd(rewrittenCl).inverted()).rewrite(searcher);
         }
 
         if (anyRewritten) {

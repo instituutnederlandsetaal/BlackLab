@@ -202,12 +202,7 @@ public abstract class BLSpanQuery extends SpanQuery implements SpanGuaranteeGive
         return this; // by default, don't do any optimization
     }
 
-    public abstract BLSpanQuery rewrite(IndexReader reader) throws IOException;
-
-    @Override
-    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
-        return rewrite(searcher.getIndexReader());
-    }
+    public abstract BLSpanQuery rewrite(IndexSearcher searcher) throws IOException;
 
     @Override
     public abstract BLSpanWeight createWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost) throws IOException;

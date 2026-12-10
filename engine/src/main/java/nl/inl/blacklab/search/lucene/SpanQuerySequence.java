@@ -264,12 +264,12 @@ public class SpanQuerySequence extends BLSpanQueryAbstract {
         }
     }
 
-    static boolean rewriteClauses(List<BLSpanQuery> clauses, IndexReader reader) throws IOException {
+    static boolean rewriteClauses(List<BLSpanQuery> clauses, IndexSearcher searcher) throws IOException {
         boolean anyRewritten = false;
         // Rewrite all clauses.
         for (int i = 0; i < clauses.size(); i++) {
             BLSpanQuery child = clauses.get(i);
-            BLSpanQuery rewritten = child.rewrite(reader);
+            BLSpanQuery rewritten = child.rewrite(searcher);
             if (child != rewritten) {
                 // Replace the child with the rewritten version
                 anyRewritten = true;
@@ -412,14 +412,15 @@ public class SpanQuerySequence extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        IndexReader reader = searcher.getIndexReader();
         // Make a copy, because our methods rewrite things in-place.
         List<BLSpanQuery> cl = new ArrayList<>(clauses);
 
         boolean anyRewritten = performQueryOptimizations(reader, cl);
 
         // Rewrite each clause, and flatten again if necessary
-        anyRewritten |= rewriteClauses(cl, reader);
+        anyRewritten |= rewriteClauses(cl, searcher);
         if (anyRewritten)
             flattenSequence(cl);
 
@@ -429,7 +430,7 @@ public class SpanQuerySequence extends BLSpanQueryAbstract {
 
         // If any part of the sequence matches the empty sequence, we must
         // rewrite it to several alternatives combined with OR. Do so now.
-        List<List<BLSpanQuery>> results = makeAlternatives(cl, reader);
+        List<List<BLSpanQuery>> results = makeAlternatives(cl, searcher);
         if (results.size() == 1 && !anyRewritten) {
             // Nothing rewritten. If this is a sequence of length one, just return the clause;
             // otherwise return this object unchanged.
@@ -447,7 +448,7 @@ public class SpanQuerySequence extends BLSpanQueryAbstract {
         }
         if (orCl.size() == 1)
             return orCl.get(0);
-        return new BLSpanOrQuery(orCl.toArray(new BLSpanQuery[0])).rewrite(reader);
+        return new BLSpanOrQuery(orCl.toArray(new BLSpanQuery[0])).rewrite(searcher);
     }
 
     /**
@@ -521,12 +522,12 @@ public class SpanQuerySequence extends BLSpanQueryAbstract {
      * @param reader the index reader
      * @return several alternatives combined with or
      */
-    List<List<BLSpanQuery>> makeAlternatives(List<BLSpanQuery> parts, IndexReader reader) throws IOException {
+    List<List<BLSpanQuery>> makeAlternatives(List<BLSpanQuery> parts, IndexSearcher searcher) throws IOException {
         if (parts.size() == 1) {
             // Last clause in the sequence; just return it
             // (noEmpty() version because we will build alternatives
             // in the caller if the input matched the empty sequence)
-            return List.of(List.of(parts.get(0).noEmpty().rewrite(reader)));
+            return List.of(List.of(parts.get(0).noEmpty().rewrite(searcher)));
         }
 
         // Recursively determine the query for the "tail" of the list,
@@ -539,17 +540,17 @@ public class SpanQuerySequence extends BLSpanQueryAbstract {
                 break;
             }
         }
-        List<List<BLSpanQuery>> altTail = makeAlternatives(partsTail, reader);
+        List<List<BLSpanQuery>> altTail = makeAlternatives(partsTail, searcher);
 
         // Now, add the head part and check if that matches the empty sequence.
-        return combine(parts.get(0), altTail, restMatchesEmpty, reader);
+        return combine(parts.get(0), altTail, restMatchesEmpty, searcher);
     }
 
     private static List<List<BLSpanQuery>> combine(BLSpanQuery head, List<List<BLSpanQuery>> tailAlts,
             boolean tailMatchesEmpty,
-            IndexReader reader) throws IOException {
+            IndexSearcher searcher) throws IOException {
         List<List<BLSpanQuery>> results = new ArrayList<>();
-        BLSpanQuery headNoEmpty = head.noEmpty().rewrite(reader);
+        BLSpanQuery headNoEmpty = head.noEmpty().rewrite(searcher);
         boolean headMatchesEmpty = head.matchesEmptySequence();
         for (List<BLSpanQuery> tailAlt : tailAlts) {
             // Add head in front of each tail alternative

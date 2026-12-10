@@ -42,8 +42,8 @@ public class SpanQueryOtherFieldHits extends BLSpanQuery {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        BLSpanQuery rewritten = clause.rewrite(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        BLSpanQuery rewritten = clause.rewrite(searcher);
         if (rewritten == clause)
             return this;
         return new SpanQueryOtherFieldHits(rewritten, targetField);

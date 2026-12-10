@@ -47,8 +47,8 @@ public class SpanQueryRelationSpanAdjust extends BLSpanQuery {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        BLSpanQuery rewritten = clause.rewrite(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        BLSpanQuery rewritten = clause.rewrite(searcher);
         if (rewritten instanceof SpanQueryRelations && mode != null) {
             // We're just changing the span mode of a SpanQueryRelations;
             // more efficient to get the right span mode in the first place.

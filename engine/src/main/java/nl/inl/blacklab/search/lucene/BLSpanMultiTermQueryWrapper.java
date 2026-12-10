@@ -81,8 +81,8 @@ public class BLSpanMultiTermQueryWrapper<Q extends MultiTermQuery>
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        Query q = query.rewrite(new IndexSearcher(reader));
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        Query q = query.rewrite(searcher);
         if (!(q instanceof SpanQuery))
             throw new UnsupportedOperationException(
                     "You can only use BLSpanMultiTermQueryWrapper with a suitable SpanRewriteMethod.");

@@ -293,12 +293,12 @@ public class BLSpanNearQuery extends BLSpanQuery implements Cloneable {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
         boolean actuallyRewritten = false;
         List<BLSpanQuery> rewrittenClauses = new ArrayList<>();
         for (int i = 0; i < clauses.size(); i++) {
             BLSpanQuery c = clauses.get(i);
-            BLSpanQuery query = (BLSpanQuery) c.rewrite(reader);
+            BLSpanQuery query = (BLSpanQuery) c.rewrite(searcher);
             actuallyRewritten |= query != c;
             rewrittenClauses.add(query);
         }
@@ -375,7 +375,7 @@ public class BLSpanNearQuery extends BLSpanQuery implements Cloneable {
         }
 
         @Override
-        public BLSpanQuery rewrite(IndexReader reader) throws IOException {
+        public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
             return this;
         }
 

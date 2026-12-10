@@ -66,10 +66,10 @@ public class SpanFuzzyQuery extends BLSpanQuery {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
         FuzzyQuery fuzzyQuery = new FuzzyQuery(term, maxEdits, prefixLength);
 
-        Query rewrittenFuzzyQuery = fuzzyQuery.rewrite(new IndexSearcher(reader));
+        Query rewrittenFuzzyQuery = fuzzyQuery.rewrite(searcher);
         if (rewrittenFuzzyQuery instanceof BooleanQuery) {
             // BooleanQuery; make SpanQueries from each of the TermQueries and combine with OR
             List<BooleanClause> clauses = ((BooleanQuery) rewrittenFuzzyQuery).clauses();
