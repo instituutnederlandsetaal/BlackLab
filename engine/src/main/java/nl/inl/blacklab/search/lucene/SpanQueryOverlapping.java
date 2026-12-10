@@ -42,9 +42,9 @@ public class SpanQueryOverlapping extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        BLSpanQuery left = clauses.get(0).rewrite(reader);
-        BLSpanQuery right = clauses.get(1).rewrite(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        BLSpanQuery left = clauses.get(0).rewrite(searcher);
+        BLSpanQuery right = clauses.get(1).rewrite(searcher);
         if (left != clauses.get(0) || right != clauses.get(1)) {
             return new SpanQueryOverlapping(left, right, operation);
         }

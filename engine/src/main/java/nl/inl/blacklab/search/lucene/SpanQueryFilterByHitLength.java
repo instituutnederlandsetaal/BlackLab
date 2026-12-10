@@ -56,8 +56,8 @@ public class SpanQueryFilterByHitLength extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        List<BLSpanQuery> cl = rewriteClauses(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        List<BLSpanQuery> cl = rewriteClauses(searcher);
         if (cl == null)
             cl = clauses;
         return new SpanQueryFilterByHitLength(cl.get(0), min, max);

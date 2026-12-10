@@ -27,8 +27,8 @@ public class SpanQueryCaptureOverlappingSpans extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        List<BLSpanQuery> rewritten = rewriteClauses(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        List<BLSpanQuery> rewritten = rewriteClauses(searcher);
         return rewritten == null ? this :
                 new SpanQueryCaptureOverlappingSpans(rewritten.get(0), rewritten.get(1), captureAs);
     }

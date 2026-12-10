@@ -750,7 +750,7 @@ public class QueryToolImpl {
             BLSpanQuery spanQuery = search.getCombinedSpanFilterQuery();
             output.verbose("SpanQuery: " + spanQuery.toString(contentsField.name()));
             try {
-                output.verbose("Rewritten: " + spanQuery.rewrite(index.reader()).toString(contentsField.name()));
+                output.verbose("Rewritten: " + spanQuery.rewrite(index.searcher()).toString(contentsField.name()));
             } catch (IOException e) {
                 throw new InvalidIndex(e);
             }

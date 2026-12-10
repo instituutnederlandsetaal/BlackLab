@@ -46,15 +46,15 @@ public class SpanQueryFiltered extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        List<BLSpanQuery> rewritten = rewriteClauses(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        List<BLSpanQuery> rewritten = rewriteClauses(searcher);
         boolean clauseRewritten = rewritten != null;
         BLSpanQuery rewrittenClause = clauseRewritten ? rewritten.get(0) : clauses.get(0);
-        Query rewrittenFilter = filter.rewrite(new IndexSearcher(reader));
+        Query rewrittenFilter = filter.rewrite(searcher);
         if (rewrittenFilter instanceof MultiTermQuery) {
             // Wrap it so it is rewritten to a BooleanQuery and we avoid the
             // "doesn't implement createWeight" problem.
-            rewrittenFilter = new BLSpanMultiTermQueryWrapper<>(context, (MultiTermQuery) rewrittenFilter).rewrite(reader);
+            rewrittenFilter = new BLSpanMultiTermQueryWrapper<>(context, (MultiTermQuery) rewrittenFilter).rewrite(searcher);
         }
         return !clauseRewritten && rewrittenFilter == filter ? this :
                 new SpanQueryFiltered(rewrittenClause, rewrittenFilter);
@@ -77,7 +77,7 @@ public class SpanQueryFiltered extends BLSpanQueryAbstract {
         if (rewrite instanceof MultiTermQuery) {
             // Wrap it so it is rewritten to a BooleanQuery and we avoid the
             // "doesn't implement createWeight" problem.
-            rewrite = new BLSpanMultiTermQueryWrapper<>(context, (MultiTermQuery) rewrite).rewrite(searcher.getIndexReader());
+            rewrite = new BLSpanMultiTermQueryWrapper<>(context, (MultiTermQuery) rewrite).rewrite(searcher);
         }
         if (rewrite instanceof MatchNoDocsQuery)
             rewrite = new TermQuery(new Term("_nonexistentfield_", "_nonexistentvalue_")); // HACK. This "fixes" the 'Query does not implement createWeight issue'

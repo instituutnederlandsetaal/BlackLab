@@ -100,9 +100,9 @@ public class SpanQueryPositionFilter extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        BLSpanQuery producer = getProducer().rewrite(reader);
-        BLSpanQuery filter = getFilter().rewrite(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        BLSpanQuery producer = getProducer().rewrite(searcher);
+        BLSpanQuery filter = getFilter().rewrite(searcher);
 
         if (producer.equals(filter)) {
             // Identical clauses; trivial case

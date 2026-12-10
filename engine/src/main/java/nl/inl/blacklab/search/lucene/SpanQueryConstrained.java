@@ -40,8 +40,8 @@ public class SpanQueryConstrained extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        List<BLSpanQuery> cl = rewriteClauses(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        List<BLSpanQuery> cl = rewriteClauses(searcher);
         MatchFilter rewrittenConstraint = constraint.rewrite();
         if (cl == null && rewrittenConstraint == constraint)
             return this;

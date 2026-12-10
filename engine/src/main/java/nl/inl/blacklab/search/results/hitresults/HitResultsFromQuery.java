@@ -97,7 +97,7 @@ public class HitResultsFromQuery extends HitResultsAbstract {
                 if (traceOptimization)
                     logger.debug("Query after optimize(): {}", optimizedQuery);
 
-                optimizedQuery = optimizedQuery.rewrite(index.reader());
+                optimizedQuery = optimizedQuery.rewrite(index.searcher());
                 if (traceOptimization)
                     logger.debug("Query after rewrite(): {}", optimizedQuery);
 

@@ -234,7 +234,7 @@ public class SpanQueryAndNot extends BLSpanQuery {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
 
         // If any of our clauses capture a group, lift them out of the AND.
         List<SpanQueryCaptureGroup> savedCaptures = new ArrayList<>();
@@ -253,18 +253,18 @@ public class SpanQueryAndNot extends BLSpanQuery {
         // This doesn't change the query because the AND operator is associative.
         List<BLSpanQuery> flatCl = new ArrayList<>();
         List<BLSpanQuery> flatNotCl = new ArrayList<>();
-        boolean anyRewritten = flattenInvert(reader, includeWithoutCaptures, exclude, flatCl, flatNotCl);
+        boolean anyRewritten = flattenInvert(searcher, includeWithoutCaptures, exclude, flatCl, flatNotCl);
 
         // Rewrite clauses, and again flatten/invert if necessary.
         List<BLSpanQuery> rewrCl = new ArrayList<>();
         List<BLSpanQuery> rewrNotCl = new ArrayList<>();
-        anyRewritten |= rewriteFlattenInvert(reader, flatCl, flatNotCl, rewrCl, rewrNotCl);
+        anyRewritten |= rewriteFlattenInvert(searcher, flatCl, flatNotCl, rewrCl, rewrNotCl);
 
         if (rewrCl.isEmpty()) {
             // All-negative; node should be rewritten to OR.
             if (rewrNotCl.size() == 1)
-                return rewrNotCl.get(0).inverted().rewrite(reader);
-            return (new BLSpanOrQuery(rewrNotCl.toArray(new BLSpanQuery[0]))).inverted().rewrite(reader);
+                return rewrNotCl.get(0).inverted().rewrite(searcher);
+            return (new BLSpanOrQuery(rewrNotCl.toArray(new BLSpanQuery[0]))).inverted().rewrite(searcher);
         }
 
         // Deal with any "match n-grams" clauses (any token repetitions).
@@ -327,7 +327,7 @@ public class SpanQueryAndNot extends BLSpanQuery {
                 BLSpanQuery excludeResult = rewrNotCl.size() == 1 ? rewrNotCl.get(0)
                         : new BLSpanOrQuery(rewrNotCl.toArray(new BLSpanQuery[0]));
                 result = new SpanQueryPositionFilter(result, excludeResult,
-                        SpanFilter.MATCHES, true).rewrite(reader);
+                        SpanFilter.MATCHES, true).rewrite(searcher);
             }
         }
         if (mustFilterOnHitLength) {
@@ -336,7 +336,7 @@ public class SpanQueryAndNot extends BLSpanQuery {
                 // We can just return the result, it already guarantees the right length.
             } else {
                 // We must filter by hit length
-                result = new SpanQueryFilterByHitLength(result, minMax[0], minMax[1]).rewrite(reader);
+                result = new SpanQueryFilterByHitLength(result, minMax[0], minMax[1]).rewrite(searcher);
             }
         }
         // Re-apply any captures we "lifted" out of our clauses.
@@ -357,18 +357,18 @@ public class SpanQueryAndNot extends BLSpanQuery {
         return query;
     }
 
-    private boolean flattenInvert(IndexReader reader, List<BLSpanQuery> include,
+    private boolean flattenInvert(IndexSearcher searcher, List<BLSpanQuery> include,
             List<BLSpanQuery> exclude, List<BLSpanQuery> rinclude, List<BLSpanQuery> rexclude) throws IOException {
-        return _rewriteFlattenInvert(reader, include, exclude, false, rinclude, rexclude);
+        return _rewriteFlattenInvert(searcher, include, exclude, false, rinclude, rexclude);
     }
 
-    private boolean rewriteFlattenInvert(IndexReader reader, List<BLSpanQuery> include,
+    private boolean rewriteFlattenInvert(IndexSearcher searcher, List<BLSpanQuery> include,
             List<BLSpanQuery> exclude, List<BLSpanQuery> rinclude, List<BLSpanQuery> rexclude)
             throws IOException {
-        return _rewriteFlattenInvert(reader, include, exclude, true, rinclude, rexclude);
+        return _rewriteFlattenInvert(searcher, include, exclude, true, rinclude, rexclude);
     }
 
-    private boolean _rewriteFlattenInvert(IndexReader reader, List<BLSpanQuery> include,
+    private boolean _rewriteFlattenInvert(IndexSearcher searcher, List<BLSpanQuery> include,
             List<BLSpanQuery> exclude, boolean rewrite, List<BLSpanQuery> rinclude, List<BLSpanQuery> rexclude)
             throws IOException {
         boolean anyRewritten = false;
@@ -379,7 +379,7 @@ public class SpanQueryAndNot extends BLSpanQuery {
                 List<BLSpanQuery> clNeg = isNot ? rinclude : rexclude;
                 BLSpanQuery child = orig;
                 if (rewrite) {
-                    child = orig.rewrite(reader);
+                    child = orig.rewrite(searcher);
                     if (child != orig)
                         anyRewritten = true;
                 }

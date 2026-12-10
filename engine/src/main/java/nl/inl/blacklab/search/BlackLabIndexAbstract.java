@@ -334,7 +334,7 @@ public abstract class BlackLabIndexAbstract implements BlackLabIndexWriter, Blac
         try {
             //@@@ WHY setContext?
             query.setContext(forQuery(), query.getAnnotatedFieldName());
-            return new QueryExplanation(query, query.optimize(this).rewrite(reader()));
+            return new QueryExplanation(query, query.optimize(this).rewrite(searcher()));
         } catch (IOException e) {
             throw BlackLabException.wrapRuntime(e);
         }

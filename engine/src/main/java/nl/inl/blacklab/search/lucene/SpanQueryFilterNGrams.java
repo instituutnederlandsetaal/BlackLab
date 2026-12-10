@@ -98,8 +98,8 @@ public class SpanQueryFilterNGrams extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        List<BLSpanQuery> rewritten = rewriteClauses(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        List<BLSpanQuery> rewritten = rewriteClauses(searcher);
         if (rewritten == null)
             return this;
         SpanGuarantees g = rewritten.get(0).guarantees();

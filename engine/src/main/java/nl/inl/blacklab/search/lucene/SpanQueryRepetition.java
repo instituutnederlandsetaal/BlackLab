@@ -102,9 +102,9 @@ public class SpanQueryRepetition extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
         BLSpanQuery base = clauses.get(0);
-        BLSpanQuery baseRewritten = base.rewrite(reader);
+        BLSpanQuery baseRewritten = base.rewrite(searcher);
         if (min == 1 && max == 1)
             return baseRewritten;
         if (baseRewritten instanceof SpanQueryAnyToken tp) {
@@ -124,7 +124,7 @@ public class SpanQueryRepetition extends BLSpanQueryAbstract {
             // Rewrite to anytokens-not-containing form so we can optimize it
             // (note the check for min > 0 above, because position filter cannot match the empty sequence)
             BLSpanQuery container = new SpanQueryRepetition(new SpanQueryAnyToken(context, 1, 1, base.getRealField()), min, max);
-            container = container.rewrite(reader);
+            container = container.rewrite(searcher);
             return new SpanQueryPositionFilter(container, baseRewritten.inverted(),
                     SpanFilter.CONTAINING, true);
         } else if (baseRewritten instanceof SpanQueryRepetition tp) {

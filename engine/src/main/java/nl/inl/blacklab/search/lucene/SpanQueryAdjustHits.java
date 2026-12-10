@@ -39,10 +39,10 @@ public class SpanQueryAdjustHits extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
         if (startAdjust == 0 && endAdjust == 0)
-            return clauses.get(0).rewrite(reader);
-        List<BLSpanQuery> rewritten = rewriteClauses(reader);
+            return clauses.get(0).rewrite(searcher);
+        List<BLSpanQuery> rewritten = rewriteClauses(searcher);
         return rewritten == null ? this : new SpanQueryAdjustHits(rewritten.get(0), startAdjust, endAdjust);
     }
 

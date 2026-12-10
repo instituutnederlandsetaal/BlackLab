@@ -44,8 +44,8 @@ public class SpanQueryNot extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        BLSpanQuery rewritten = clauses.get(0).rewrite(reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        BLSpanQuery rewritten = clauses.get(0).rewrite(searcher);
 
         // Can we cancel out a double not?
         if (rewritten.guarantees().okayToInvertForOptimization())

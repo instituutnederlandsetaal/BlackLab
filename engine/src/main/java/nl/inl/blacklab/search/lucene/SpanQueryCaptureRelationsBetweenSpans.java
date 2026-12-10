@@ -93,11 +93,11 @@ public class SpanQueryCaptureRelationsBetweenSpans extends BLSpanQueryAbstract {
             this.captureTargetOverlapsAs = captureTargetOverlapsAs;
         }
 
-        public static List<Target> rewriteTargets(List<Target> targets, IndexReader reader) throws IOException {
+        public static List<Target> rewriteTargets(List<Target> targets, IndexSearcher searcher) throws IOException {
             boolean anyRewritten = false;
             List<Target> newTargets = new ArrayList<>(targets.size());
             for (Target target: targets) {
-                Target newTarget = target.rewrite(reader);
+                Target newTarget = target.rewrite(searcher);
                 if (newTarget != target)
                     anyRewritten = true;
                 newTargets.add(newTarget);
@@ -164,10 +164,10 @@ public class SpanQueryCaptureRelationsBetweenSpans extends BLSpanQueryAbstract {
                     captureTargetAs, targetField, optionalMatch, captureTargetOverlapsWeight, captureTargetOverlapsAs);
         }
 
-        private Target rewrite(IndexReader reader) throws IOException {
-            BLSpanQuery newMatchRelations = matchRelations.rewrite(reader);
-            BLSpanQuery newCaptureRelations = captureRelations.rewrite(reader);
-            BLSpanQuery newTarget = target == null ? null : target.rewrite(reader);
+        private Target rewrite(IndexSearcher searcher) throws IOException {
+            BLSpanQuery newMatchRelations = matchRelations.rewrite(searcher);
+            BLSpanQuery newCaptureRelations = captureRelations.rewrite(searcher);
+            BLSpanQuery newTarget = target == null ? null : target.rewrite(searcher);
             if (newMatchRelations != matchRelations || newCaptureRelations != captureRelations || newTarget != target) {
                 return new Target(newMatchRelations, newCaptureRelations, newTarget, targetField, captureAs,
                         optionalMatch, captureTargetOverlaps, captureTargetOverlapsAs);
@@ -345,9 +345,9 @@ public class SpanQueryCaptureRelationsBetweenSpans extends BLSpanQueryAbstract {
     }
 
     @Override
-    public BLSpanQuery rewrite(IndexReader reader) throws IOException {
-        List<BLSpanQuery> rewritten = rewriteClauses(reader);
-        List<Target> newTargets = Target.rewriteTargets(targets, reader);
+    public BLSpanQuery rewrite(IndexSearcher searcher) throws IOException {
+        List<BLSpanQuery> rewritten = rewriteClauses(searcher);
+        List<Target> newTargets = Target.rewriteTargets(targets, searcher);
         if (rewritten == null && newTargets == targets)
             return this; // nothing to rewrite
         if (rewritten == null)

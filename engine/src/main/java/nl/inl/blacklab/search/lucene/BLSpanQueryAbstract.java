@@ -7,8 +7,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.apache.lucene.index.IndexReader;
 import org.apache.lucene.search.BooleanClause.Occur;
+import org.apache.lucene.search.IndexSearcher;
 import org.apache.lucene.search.QueryVisitor;
 
 /**
@@ -95,11 +95,11 @@ abstract class BLSpanQueryAbstract extends BLSpanQuery {
         return clauses;
     }
 
-    protected List<BLSpanQuery> rewriteClauses(IndexReader reader) throws IOException {
+    protected List<BLSpanQuery> rewriteClauses(IndexSearcher searcher) throws IOException {
         List<BLSpanQuery> rewritten = new ArrayList<>(clauses.size());
         boolean someRewritten = false;
         for (BLSpanQuery c: clauses) {
-            BLSpanQuery query = c == null ? null : c.rewrite(reader);
+            BLSpanQuery query = c == null ? null : c.rewrite(searcher);
             rewritten.add(query);
             if (query != c)
                 someRewritten = true;
