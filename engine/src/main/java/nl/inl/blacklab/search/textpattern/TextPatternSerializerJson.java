@@ -100,8 +100,6 @@ public class TextPatternSerializerJson extends JsonSerializer<TextPatternStruct>
 
     // Keys used in serialization
     private static final String KEY_ADJUST = "adjust";
-    private static final String KEY_ADJUST_LEADING = "adjustLeading";
-    private static final String KEY_ADJUST_TRAILING = "adjustTrailing";
     private static final String KEY_ALIGNMENT = "alignment";
     private static final String KEY_ANNOTATION = "annotation";
     private static final String KEY_ARGS = "args";
@@ -112,7 +110,6 @@ public class TextPatternSerializerJson extends JsonSerializer<TextPatternStruct>
     private static final String KEY_CLAUSES = "clauses";
     private static final String KEY_CONSTRAINT = "constraint";
     private static final String KEY_DIRECTION = "direction";
-    private static final String KEY_END = "end";
     private static final String KEY_FILTER = "filter";
     private static final String KEY_INVERT = "invert";
     public static final String KEY_MAX = "max"; // (same)
@@ -127,7 +124,6 @@ public class TextPatternSerializerJson extends JsonSerializer<TextPatternStruct>
     private static final String KEY_REL_TYPE = "relType";
     private static final String KEY_SENSITIVITY = "sensitivity";
     private static final String KEY_SETTINGS = "settings";
-    private static final String KEY_START = "start";
     private static final String KEY_TARGET_VERSION = "targetVersion";
     private static final String KEY_WHERE = "where";
     private static final String KEY_VALUE = "value"; // term, regex, etc.
