@@ -35,9 +35,11 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 
 import nl.inl.blacklab.exceptions.BlackLabException;
+import nl.inl.blacklab.exceptions.InvalidConfiguration;
 import nl.inl.blacklab.exceptions.InvalidInputFormatConfig;
 import nl.inl.blacklab.index.DocumentFormats;
 import nl.inl.blacklab.index.InputFormatInfo;
+import nl.inl.blacklab.indexers.config.saxon.XPathFinder;
 import nl.inl.blacklab.plugins.FileConverter;
 import nl.inl.blacklab.search.indexmetadata.MetadataField;
 import nl.inl.blacklab.search.indexmetadata.MetadataFields;
@@ -127,6 +129,62 @@ public class ConfigInputFormat {
      */
     public static ConfigInputFormat read(File file) {
         return read(file, FormatFileNameUtil.stripExtensions(file.getName()));
+    }
+
+    /**
+     * Try to parse all XPath expressions in the input format configuration, throwing an exception if any are invalid.
+     * @throws InvalidConfiguration if any XPath expression is invalid
+     */
+    private void validateInputFormatXPaths() {
+        XPathFinder finder = new XPathFinder(isNamespaceAware() ? getNamespaces() : null, Collections.emptyMap());
+        finder.validateXPath(getDocumentPath());
+        for (ConfigAnnotatedField annotatedField: getAnnotatedFields().values()) {
+            finder.validateXPath(annotatedField.getWordPath());
+            finder.validateXPath(annotatedField.getPunctPath());
+            finder.validateXPath(annotatedField.getTokenIdPath());
+            for (ConfigAnnotation annotation: annotatedField.getAnnotations()) {
+                validateAnnotation(annotation, finder);
+                for (ConfigAnnotation subannotation: annotation.getSubannotations()) {
+                    validateAnnotation(subannotation, finder);
+                }
+            }
+            for (ConfigStandoffAnnotations standoff: annotatedField.getStandoffAnnotations()) {
+                finder.validateXPath(standoff.getPath());
+                finder.validateXPath(standoff.getTokenRefPath());
+                finder.validateXPath(standoff.getTargetVersionPath());
+                finder.validateXPath(standoff.getValuePath());
+                finder.validateXPath(standoff.getSpanEndPath());
+                finder.validateXPath(standoff.getMetadataContainerPath());
+                for (ConfigAnnotation annotation: standoff.getAnnotations()) {
+                    validateAnnotation(annotation, finder);
+                    for (ConfigAnnotation subannotation: annotation.getSubannotations()) {
+                        validateAnnotation(subannotation, finder);
+                    }
+                }
+            }
+        }
+        for (ConfigMetadataBlock metadataBlock: getMetadata()) {
+            validateMetadataBlock(metadataBlock, finder);
+            for (ConfigMetadataBlock subBlock: metadataBlock.getBlocks()) {
+                validateMetadataBlock(subBlock, finder);
+            }
+        }
+    }
+
+    private static void validateAnnotation(ConfigAnnotation annotation, XPathFinder finder) {
+        finder.validateXPath(annotation.getBasePath());
+        finder.validateXPath(annotation.getNamePath());
+        finder.validateXPath(annotation.getValuePath());
+        finder.validateXPath(annotation.getForEachPath());
+    }
+
+    private static void validateMetadataBlock(ConfigMetadataBlock block, XPathFinder finder) {
+        finder.validateXPath(block.getContainerPath());
+        for (ConfigMetadataField metadataField: block.getFields()) {
+            finder.validateXPath(metadataField.getNamePath());
+            finder.validateXPath(metadataField.getValuePath());
+            finder.validateXPath(metadataField.getForEachPath());
+        }
     }
 
     /** Basic file types we support */
@@ -422,6 +480,9 @@ public class ConfigInputFormat {
             messages.warning("'linkedDocuments' section is deprecated; use XPath 3 doc() function instead (see https://blacklab.ivdnt.org/guide/index-your-data/metadata)");
         if (!indexFieldAs.isEmpty())
             messages.warning("'indexFieldAs' mapping is deprecated; use forEach with nameProcess (action 'map') instead (see https://blacklab.ivdnt.org/guide/index-your-data/processing-values.html)");
+
+        if (fileType == FileType.XML)
+            validateInputFormatXPaths();
     }
 
     public String getName() {
