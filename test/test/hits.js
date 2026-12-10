@@ -89,7 +89,7 @@ expectCorpusUrlUnchanged('test', 'hits', 'CSV results',
 
 // /termfreq operation
 expectCorpusUrlUnchanged('test', 'hits', 'Termfreq word sensitive',
-        '/termfreq/?annotation=word&sensitive=true');
+        '/termfreq/?annotation=word&sensitivity=sensitive');
 expectCorpusUrlUnchanged('test', 'hits', 'Termfreq lemma insensitive',
         '/termfreq/?annotation=lemma');
 
