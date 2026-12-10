@@ -15,6 +15,7 @@
 - BLS: delete import format endpoint
 - properly log to Docker logs
 - report and skip invalid metadata fragments while indexing (instead of crashing)
+- report XPath parse errors when .blf.yaml is loaded (instead of crashing later)
 
 ### Changed
 
