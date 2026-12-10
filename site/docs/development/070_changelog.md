@@ -9,6 +9,10 @@
 
 ## Changes in v5.1.0
 
+### New
+
+- server and corpus info pages now accept new `sensitivity` parameter to specify the sensitivity for annotation values (e.g. `sensitive`, `insensitive`, `case_insensitive` or `diacritics_insensitive`).
+
 ### Fixed
 
 - issue with double quote in regex
