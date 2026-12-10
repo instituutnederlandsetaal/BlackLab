@@ -2,6 +2,9 @@ package nl.inl.blacklab.index;
 
 import java.io.File;
 
+import org.jspecify.annotations.NonNull;
+
+import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 import nl.inl.util.fileprocessor.ErrorHandler;
 
 /**
@@ -207,6 +210,12 @@ public class IndexListener implements ErrorHandler {
      */
     public void rollbackEnd() {
         // (subclass may override this)
+    }
+
+    public static @NonNull String getIndexingErrorMessage(Throwable e, String path) {
+        String optPath = e instanceof ErrorIndexingFile && ((ErrorIndexingFile) e).getFile() == null ?
+                " (in " + path + ")" : "";
+        return e.getMessage() + optPath;
     }
 
     public void warning(String string) {

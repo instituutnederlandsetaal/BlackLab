@@ -236,7 +236,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                     Map<String, String> vars = Map.of("inputFilePath", documentName);
                     finder = new XPathFinder(config.isNamespaceAware() ? config.getNamespaces() : null, vars);
                 } catch (IOException | XPathException | XMLStreamException e) {
-                    throw BlackLabException.wrapRuntime(e);
+                    throw ErrorIndexingFile.wrap(e);
                 }
             }
 
@@ -846,9 +846,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                         // Find our specific document in the file
                         finder.xpathForEach(documentXPath, contextNodeWholeDocument(), (doc) -> {
                             if (docDone.get())
-                                throw new ErrorIndexingFile(
-                                        "Document link " + documentXPath + " matched multiple documents in "
-                                                + documentName);
+                                throw new ErrorIndexingFile("Document link " + documentXPath + " matched multiple documents");
                             indexDocument(doc);
                             docDone.set(true);
                         });
@@ -857,10 +855,10 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                         docDone.set(indexParsedFile(config.getDocumentPath(), true));
                     }
                 } catch (Exception e1) {
-                    throw BlackLabException.wrapRuntime(e1);
+                    throw ErrorIndexingFile.wrap(e1);
                 }
                 if (!docDone.get())
-                    throw new ErrorIndexingFile("Linked document not found in " + documentName);
+                    throw new ErrorIndexingFile("Linked document not found");
                 return getStats();
             }
 
@@ -1009,8 +1007,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                     finder.xpathForEach(docXPath, contextNodeWholeDocument(),(doc) -> {
                         if (mustBeSingleDocument && docDone.get())
                             throw new ErrorIndexingFile(
-                                    "Linked file contains multiple documents (and no document path given) in "
-                                            + documentName);
+                                    "Linked file contains multiple documents (and no document path given)");
                         indexDocument(doc);
                         docDone.set(true);
                     });

@@ -180,7 +180,7 @@ public abstract class InputFormatTypeConfig extends InputFormatTypeBase {
                             .warning("Link path " + path + " not found in document " + documentName);
                     break;
                 case FAIL:
-                    throw new ErrorIndexingFile("Link path " + path + " not found in document " + documentName);
+                    throw new ErrorIndexingFile("Link path " + path + " not found");
                 }
             }
 
@@ -293,7 +293,7 @@ public abstract class InputFormatTypeConfig extends InputFormatTypeBase {
                         break;
                     case FAIL:
                         throw new ErrorIndexingFile(
-                                "Could not find or parse linked document for " + documentName + moreInfo, e);
+                                "Could not find or parse linked document" + moreInfo, e);
                     }
                 }
             }

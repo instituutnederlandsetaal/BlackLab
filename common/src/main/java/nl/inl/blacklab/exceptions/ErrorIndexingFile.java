@@ -8,8 +8,36 @@ package nl.inl.blacklab.exceptions;
  */
 public class ErrorIndexingFile extends RuntimeException {
 
+    String file;
+
     public ErrorIndexingFile() {
         super();
+    }
+
+    public ErrorIndexingFile(String message, Throwable cause, String file) {
+        super(message, cause);
+        this.file = file;
+    }
+
+    public static ErrorIndexingFile wrap(Exception e, String file) {
+        if (e instanceof ErrorIndexingFile) {
+            if (((ErrorIndexingFile) e).getFile() == null)
+                ((ErrorIndexingFile) e).setFile(file);
+            return (ErrorIndexingFile) e;
+        } else {
+            return new ErrorIndexingFile(e.getMessage(), e, file);
+        }
+    }
+
+    public static ErrorIndexingFile wrap(Exception e) {
+        if (e instanceof ErrorIndexingFile)
+            return (ErrorIndexingFile) e;
+        else
+            return new ErrorIndexingFile(e.getMessage(), e);
+    }
+
+    public void setFile(String file) {
+        this.file = file;
     }
 
     public ErrorIndexingFile(String message, Throwable cause) {
@@ -24,4 +52,12 @@ public class ErrorIndexingFile extends RuntimeException {
         super(cause);
     }
 
+    @Override
+    public String getMessage() {
+        return super.getMessage() + (file != null ? " (while reading: " + file + ")" : "");
+    }
+
+    public String getFile() {
+        return file;
+    }
 }

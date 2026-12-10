@@ -37,8 +37,11 @@ class FileHandlerDocIndexer implements FileHandler {
             indexerStats = docIndexer.index(indexer, file);
         } catch (MaxDocsReached e) {
             throw e;
+        } catch (ErrorIndexingFile e) {
+            e.setFile(file.getPath());
+            throw e;
         } catch (Exception e) {
-            throw new ErrorIndexingFile("Error while indexing input file: " + file.getPath(), e);
+            throw ErrorIndexingFile.wrap(e, file.getPath());
         }
         indexer.listener().fileDone(file.getPath());
 

@@ -753,7 +753,7 @@ public abstract class InputFormatTypeBase extends InputFormatType {
                         getDocWriter().addDocuments(docsToAddAsBlock);
                     }
                 } catch (Exception e) {
-                    throw BlackLabException.wrapRuntime(e);
+                    throw ErrorIndexingFile.wrap(e);
                 }
 
                 for (AnnotatedFieldWriter annotatedField: getAnnotatedFields().values()) {

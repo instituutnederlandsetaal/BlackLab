@@ -26,7 +26,6 @@ import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 
-import nl.inl.blacklab.exceptions.BlackLabException;
 import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 import nl.inl.blacklab.exceptions.InvalidInputFormatConfig;
 import nl.inl.blacklab.index.DocWriter;
@@ -111,7 +110,7 @@ public class InputFormatTypeChat extends InputFormatTypeConfig {
                 try (BufferedReader reader = file.createReader()) {
                     charEncodingLine = reader.readLine();
                 } catch (IOException e) {
-                    throw BlackLabException.wrapRuntime(e);
+                    throw new ErrorIndexingFile(e);
                 }
                 Charset charEncoding = charEncodingLine == null ? null : getCharEncoding(charEncodingLine);
                 if (charEncoding == null) {
@@ -127,7 +126,7 @@ public class InputFormatTypeChat extends InputFormatTypeConfig {
                     if (reader != null)
                         reader.close();
                 } catch (IOException e) {
-                    throw BlackLabException.wrapRuntime(e);
+                    throw new ErrorIndexingFile(e);
                 }
             }
 
@@ -373,7 +372,7 @@ public class InputFormatTypeChat extends InputFormatTypeConfig {
                         date = DateUtils.parseDate(str, usLocale, "d-M-Y", "dd-MMM-yyyy");
                     } catch (ParseException e1) {
                         log("Date " + str + " cannot be interpreted");
-                        throw BlackLabException.wrapRuntime(e1);
+                        throw new ErrorIndexingFile(e1);
                     }
                 }
                 return date;

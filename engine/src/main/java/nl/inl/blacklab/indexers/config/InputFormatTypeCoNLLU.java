@@ -12,7 +12,6 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 
-import nl.inl.blacklab.exceptions.BlackLabException;
 import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 import nl.inl.blacklab.exceptions.InvalidInputFormatConfig;
 import nl.inl.blacklab.index.DocWriter;
@@ -92,7 +91,7 @@ public class InputFormatTypeCoNLLU extends InputFormatTypeTabularBase {
                     if (inputReader != null)
                         inputReader.close();
                 } catch (IOException e) {
-                    throw BlackLabException.wrapRuntime(e);
+                    throw new ErrorIndexingFile(e);
                 }
             }
 
