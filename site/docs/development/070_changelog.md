@@ -27,6 +27,7 @@
 - BLS: if authentication configuration is invalid, log an error and disable authentication rather than failing to start completely.
 - improve authentication documentation.
 - improve various error messages.
+- improve feedback when indexing a file fails (IndexTool/BLS).
 
 ## Changes in v5.0.1
 
