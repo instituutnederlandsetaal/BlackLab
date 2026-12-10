@@ -164,6 +164,23 @@ public class XPathFinder {
     }
 
     /**
+     * Validate an XPath expression, throwing an exception if it's invalid.
+     * @param xPath the xpath expression to validate
+     */
+    public void validateXPath(String xPath) {
+        if (xPath == null || xPath.isEmpty()) {
+            // When the config was read, it was already checked that the xpath is present if required,
+            // so we don't need to check it here.
+            return;
+        }
+        try {
+            acquireExpression(xPath);
+        } catch (SaxonApiException e) {
+            throw new InvalidConfiguration("Invalid XPath expression: " + xPath, e);
+        }
+    }
+
+    /**
      * Find results in a context, return an iterable.
      *
      * @param xPath the xpath expression
