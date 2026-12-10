@@ -102,7 +102,7 @@ public class CorpusResource {
         List<String> listValuesFor = parListValuesFor.isEmpty() ? List.of() :
                 Arrays.asList(parListValuesFor.split(",", -1));
         RequestRelations reqRel = new RequestRelations(null/*each field*/, limitValues, relClasses, true, false);
-        RequestCorpusInfo req = new RequestCorpusInfo(corpusName, listValuesFor, limitValues, customInfo, reqRel);
+        RequestCorpusInfo req = new RequestCorpusInfo(corpusName, listValuesFor, limitValues, null, customInfo, reqRel);
         return backend.corpusInfo(getApiVersion(corporaPath, strApiVersion), req);
     }
 

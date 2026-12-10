@@ -10,8 +10,15 @@ Return the corpus metadata, including size, document format, annotated and metad
 |----------------------|--------------------------------------------------------------------------------------------------------------|
 | `limitvalues`        | Maximum number of values to return for fields. Default: `200`                                                |
 | `listvalues`         | Annotations to list the values for. Default: none                                                            |
+| `sensitivity` | Sensitivity used for annotation values; see below.                                  |
 | `listmetadatavalues` | Metadata fields to list the values for. Default: all                                                         |
 | `custom`             | **(API `v5`)** Whether to include custom properties like `displayName`, `description`, etc. Default: `false` |
+
+`sensitivity` accepts `sensitive` (`s`), `insensitive` (`i`), `case_insensitive` (`ci`) or
+`diacritics_insensitive` (`di`). The requested variant must be indexed for each listed annotation.
+If omitted, the insensitive variant is used when available, otherwise the sensitive variant.
+If both parameters are supplied, `sensitivity` takes precedence. For example,
+`?listvalues=word&sensitivity=s` returns the original case and diacritics. (replaces the deprecated `sensitive` parameter).
 
 ## Success Response
 

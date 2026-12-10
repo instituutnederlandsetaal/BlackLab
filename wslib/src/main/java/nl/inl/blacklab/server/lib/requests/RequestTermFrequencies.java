@@ -30,7 +30,7 @@ public record RequestTermFrequencies(
         AnnotationSensitivity annotSensitivity = getAnnotationSensitivity(
                 field,
                 qpar.get(WsParam.ANNOTATION),
-                qpar.optBool(WsParam.SENSITIVE).orElse(null));
+                ParamUtil.sensitivity(qpar));
         return new RequestTermFrequencies(
                 annotSensitivity,
                 ParamUtil.filterQuery(qpar),
@@ -39,7 +39,8 @@ public record RequestTermFrequencies(
     }
 
     /** Find the AnnotationSensitivity */
-    private static AnnotationSensitivity getAnnotationSensitivity(AnnotatedField field, String annotName, Boolean sensitive) {
+    private static AnnotationSensitivity getAnnotationSensitivity(AnnotatedField field, String annotName,
+            MatchSensitivity sensitivity) {
         if (annotName.isEmpty())
             annotName = field.mainAnnotation().name();
         Annotation annotation = field.annotation(annotName);
@@ -47,12 +48,11 @@ public record RequestTermFrequencies(
             throw new BadRequest("ANNOTATION_NOT_FOUND",
                     "Annotation '" + annotName + "' not found in field '" + field.name() + "'",
                     Map.of("annotationName", annotName, "fieldName", field.name()));
-        boolean defaultToSensitive = !annotation.hasSensitivity(MatchSensitivity.INSENSITIVE);
-        if (sensitive == null)
-            sensitive = defaultToSensitive;
-        MatchSensitivity matchSensitivity = sensitive ? MatchSensitivity.SENSITIVE : MatchSensitivity.INSENSITIVE;
-        WebserviceOperations.ensureHasSensitivity(annotation, matchSensitivity);
-        return annotation.sensitivity(matchSensitivity);
+        if (sensitivity == null)
+            sensitivity = annotation.hasSensitivity(MatchSensitivity.INSENSITIVE) ?
+                    MatchSensitivity.INSENSITIVE : MatchSensitivity.SENSITIVE;
+        WebserviceOperations.ensureHasSensitivity(annotation, sensitivity);
+        return annotation.sensitivity(sensitivity);
     }
 
     public BlackLabIndex index() {
