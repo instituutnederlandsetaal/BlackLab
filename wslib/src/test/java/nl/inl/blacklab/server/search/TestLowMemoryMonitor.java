@@ -32,9 +32,13 @@ public class TestLowMemoryMonitor {
         LowMemoryMonitor monitor = new LowMemoryMonitor(List.of(pool), List.of(collector));
 
         assertFalse(monitor.isLowMemoryAfterCollection());
+        assertFalse(monitor.isUnderPressure());
         assertTrue(monitor.isLowMemoryAfterCollection());
+        assertTrue(monitor.isUnderPressure());
         assertFalse(monitor.isLowMemoryAfterCollection());
+        assertTrue(monitor.isUnderPressure());
         assertFalse(monitor.isLowMemoryAfterCollection());
+        assertFalse(monitor.isUnderPressure());
         assertFalse(monitor.isLowMemoryAfterCollection());
         assertTrue(monitor.isLowMemoryAfterCollection());
     }
@@ -56,5 +60,19 @@ public class TestLowMemoryMonitor {
         when(collector.getCollectionCount()).thenReturn(0L, 1L);
         monitor = new LowMemoryMonitor(List.of(pool), List.of(collector));
         assertFalse(monitor.isLowMemoryAfterCollection());
+    }
+
+    @Test
+    public void monitorsCollectionUsageWithoutOrdinaryThresholdSupport() {
+        MemoryPoolMXBean pool = mock(MemoryPoolMXBean.class);
+        when(pool.getType()).thenReturn(MemoryType.HEAP);
+        when(pool.isCollectionUsageThresholdSupported()).thenReturn(true);
+        when(pool.getName()).thenReturn("old");
+        when(pool.getCollectionUsage()).thenReturn(new MemoryUsage(0, 900, 1000, 1000));
+        GarbageCollectorMXBean collector = mock(GarbageCollectorMXBean.class);
+        when(collector.getMemoryPoolNames()).thenReturn(new String[] { "old" });
+        when(collector.getCollectionCount()).thenReturn(0L, 1L);
+        LowMemoryMonitor monitor = new LowMemoryMonitor(List.of(pool), List.of(collector));
+        assertTrue(monitor.isLowMemoryAfterCollection());
     }
 }

@@ -359,6 +359,8 @@ public class BlsCache implements SearchCache {
      */
     private boolean canStartAnotherSearch() {
         int runningSearches = numberOfRunningSearches();
+        if (lowMemoryMonitor.isUnderPressure() && runningSearches > 0)
+            return false;
         if (runningSearches == 0)
             return true;
         long freeMemory = getFreeMemory();
@@ -380,7 +382,8 @@ public class BlsCache implements SearchCache {
                 BlsCacheEntry<?> search = it.next();
                 if (search.isRunning()) {
                     search.setReason("Search aborted because the server is running low on memory. Please try again later.");
-                    search.cancel(true);
+                    if (!search.cancel(true) && search.isDone() && !search.isCancelled())
+                        it.remove();
                 } else if (search.isDone() && !search.isCancelled()) {
                     it.remove();
                 }

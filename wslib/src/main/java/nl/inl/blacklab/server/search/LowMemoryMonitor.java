@@ -6,7 +6,9 @@ import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryType;
 import java.lang.management.MemoryUsage;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Detects high heap occupancy after a collection, rather than transient allocation before GC.
@@ -18,6 +20,7 @@ class LowMemoryMonitor {
     private final List<MemoryPoolMXBean> pools;
     private final List<GarbageCollectorMXBean> collectors;
     private final long[] collectionCounts;
+    private final Map<MemoryPoolMXBean, Boolean> pressureByPool = new HashMap<>();
 
     LowMemoryMonitor() {
         this(ManagementFactory.getMemoryPoolMXBeans(), ManagementFactory.getGarbageCollectorMXBeans());
@@ -25,8 +28,7 @@ class LowMemoryMonitor {
 
     LowMemoryMonitor(List<MemoryPoolMXBean> pools, List<GarbageCollectorMXBean> collectors) {
         this.pools = pools.stream()
-                .filter(p -> p.getType() == MemoryType.HEAP && p.isUsageThresholdSupported()
-                        && p.isCollectionUsageThresholdSupported())
+                .filter(p -> p.getType() == MemoryType.HEAP && p.isCollectionUsageThresholdSupported())
                 .toList();
         this.collectors = collectors;
         collectionCounts = new long[collectors.size()];
@@ -48,10 +50,17 @@ class LowMemoryMonitor {
                 if (!collectedPools.contains(pool.getName()))
                     continue;
                 MemoryUsage usage = pool.getCollectionUsage();
-                if (usage != null && usage.getMax() > 0 && usage.getUsed() >= usage.getMax() * MAX_OCCUPANCY)
-                    lowMemory = true;
+                if (usage != null && usage.getMax() > 0) {
+                    boolean poolUnderPressure = usage.getUsed() >= usage.getMax() * MAX_OCCUPANCY;
+                    pressureByPool.put(pool, poolUnderPressure);
+                    lowMemory |= poolUnderPressure;
+                }
             }
         }
         return lowMemory;
+    }
+
+    boolean isUnderPressure() {
+        return pressureByPool.containsValue(true);
     }
 }

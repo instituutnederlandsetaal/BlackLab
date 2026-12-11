@@ -399,7 +399,9 @@ It is important to ensure that the JVM has the memory available to BlackLab Serv
 With the default `BlsCache`, BlackLab checks heap pool usage after garbage collection approximately every
 half second. If a supported heap pool is still at least 90% full, it evicts completed results and aborts
 running searches; aborted searches remain subject to `denyAbortedSearchSec`. Queued searches are left
-for a later cleanup. This is a best-effort safeguard, not a guarantee against out-of-memory errors:
+for a later cleanup. Until a later collection shows recovery, at most one queued search runs at a time,
+so that progress remains possible even if no further collection occurs. This is a best-effort safeguard,
+not a guarantee against out-of-memory errors:
 rapid allocations can exhaust the heap before the check runs, and some JVMs or garbage collectors may
 not expose the necessary pool information. It does not apply when the cache is disabled or another cache
 implementation is used.

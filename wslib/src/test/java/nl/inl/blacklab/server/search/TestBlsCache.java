@@ -31,7 +31,7 @@ public class TestBlsCache {
         config.getCache().setMaxNumberOfJobs(2);
         config.getCache().setTargetFreeMemMegs(0);
         config.getCache().setMinFreeMemForSearchMegs(0);
-        config.getPerformance().setMaxConcurrentSearches(1);
+        config.getPerformance().setMaxConcurrentSearches(2);
         lowMemoryMonitor = mock(LowMemoryMonitor.class);
         cache = new BlsCache(config, null, lowMemoryMonitor);
     }
@@ -197,6 +197,43 @@ public class TestBlsCache {
             assertTrue(cache.containsKey(queued.search()));
             assertTrue(cache.containsKey(cancelled.search()));
             assertFalse(cache.containsKey(finished.search()));
+        }
+    }
+
+    @Test
+    public void testLowMemoryEvictsSearchThatFinishedDuringCancellation() {
+        synchronized (cache) {
+            BlsCacheEntry<?> running = addEntry(30, false, true);
+            when(running.isDone()).thenReturn(true);
+            when(lowMemoryMonitor.isLowMemoryAfterCollection()).thenReturn(true);
+
+            cache.updateCache();
+
+            verify(running).cancel(true);
+            assertFalse(cache.containsKey(running.search()));
+        }
+    }
+
+    @Test
+    public void testPressureLimitsConcurrencyButAllowsProgress() {
+        synchronized (cache) {
+            BlsCacheEntry<?> running = addEntry(30, false, true);
+            BlsCacheEntry<?> queued = addEntry(20, false, false);
+            when(lowMemoryMonitor.isUnderPressure()).thenReturn(true);
+
+            cache.startSearchIfPossible(false);
+            verify(queued, never()).start();
+
+            when(running.isRunning()).thenReturn(false);
+            cache.startSearchIfPossible(false);
+            verify(queued).start();
+
+            when(queued.wasStarted()).thenReturn(true);
+            when(queued.isRunning()).thenReturn(true);
+            BlsCacheEntry<?> next = addEntry(10, false, false);
+            when(lowMemoryMonitor.isUnderPressure()).thenReturn(false);
+            cache.startSearchIfPossible(false);
+            verify(next).start();
         }
     }
 }
