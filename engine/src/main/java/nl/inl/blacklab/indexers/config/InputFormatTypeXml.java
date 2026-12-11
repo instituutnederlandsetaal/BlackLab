@@ -78,7 +78,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
      */
     protected static boolean canReuseParentValues(ConfigAnnotation subannotation, String valuePath,
             ConfigAnnotation parentAnnotation) {
-        return valuePath.equals(parentAnnotation.getValuePath()) &&
+        return valuePath.equals(parentAnnotation.getValueXPath()) &&
                 subannotation.isCaptureXml() == parentAnnotation.isCaptureXml();
     }
 
@@ -152,7 +152,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
             protected void processAnnotation(ConfigAnnotation annotation, XdmValue word,
                     Span positionSpanEndOrSource, Span spanEndOrRelTarget,
                     AnnotationHandler handler) {
-                if (StringUtils.isEmpty(annotation.getValuePath()))
+                if (StringUtils.isEmpty(annotation.getValueXPath()))
                     return; // assume this will be captured using forEach
 
                 if (annotation.getBasePath() != null) {
@@ -435,7 +435,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                                 }
                             } else {
                                 // Extra attribute, not on tag. Evaluate XPath expression.
-                                finder.xpathForEachStringValue(attribute.getValuePath(), nodeInfo, matchedValue -> {
+                                finder.xpathForEachStringValue(attribute.getValueXPath(), nodeInfo, matchedValue -> {
                                     values.addAll(processStringMultipleValues(matchedValue, processSteps));
                                 });
                             }
@@ -601,7 +601,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                             }
 
                             // type
-                            String spanOrRelType = type == AnnotationType.FRAGMENT ? null : finder.xpathValue(standoff.getValuePath(), standoffNode);
+                            String spanOrRelType = type == AnnotationType.FRAGMENT ? null : finder.xpathValue(standoff.getValueXPath(), standoffNode);
                             if (type == AnnotationType.RELATION && !spanOrRelType.contains(RelationUtil.CLASS_TYPE_SEPARATOR)) {
                                 // If no relation class specified, prepend the configured default relation class.
                                 String targetVersion = standoff.getTargetVersionPath().isEmpty() ? "" :
@@ -696,7 +696,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                     // Subannotation configs without a valuePath are just for
                     // adding information about subannotations captured in forEach's,
                     // such as extra processing steps
-                    if (subannot.getValuePath() == null || subannot.getValuePath().isEmpty())
+                    if (subannot.getValueXPath() == null || subannot.getValueXPath().isEmpty())
                         continue;
 
                     // Capture this subannotation value
@@ -729,7 +729,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
 
                             // The forEach xpath matched an annotation that specifies its own valuepath
                             // Skip it as part of the forEach, because it will be processed by itself later.
-                            if (declSubannot.getValuePath() != null && !declSubannot.getValuePath().isEmpty()) {
+                            if (declSubannot.getValueXPath() != null && !declSubannot.getValueXPath().isEmpty()) {
                                 return;
                             }
 
@@ -752,9 +752,9 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
             protected void findAndIndexSubannotation(ConfigAnnotation toIndex, XdmValue context, ConfigAnnotation indexAs,
                     Span positionSpanEndOrSource, Span spanEndOrRelTarget, AnnotationHandler handler,
                     ConfigAnnotation parent, List<String> parentValues) {
-                List<String> unprocessed = !toIndex.isForEach() && canReuseParentValues(indexAs, toIndex.getValuePath(), parent) ?
+                List<String> unprocessed = !toIndex.isForEach() && canReuseParentValues(indexAs, toIndex.getValueXPath(), parent) ?
                         parentValues :
-                        findAnnotationMatches(indexAs, toIndex.getValuePath(), context);
+                        findAnnotationMatches(indexAs, toIndex.getValueXPath(), context);
                 List<String> processedValues = processValues(indexAs.getCompiledProcessSteps(), unprocessed);
                 handler.values(indexAs, positionSpanEndOrSource, spanEndOrRelTarget, processedValues);
             }
@@ -776,7 +776,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
 
             protected void processAnnotationWithinBasePath(ConfigAnnotation annotation, XdmValue word,
                     Span positionSpanEndOrSource, Span spanEndOrRelTarget, AnnotationHandler handler) {
-                String valuePath = annotation.getValuePath();
+                String valuePath = annotation.getValueXPath();
                 if (valuePath != null) {
                     // Find annotation matches, process and dedupe and index them.
                     List<String> unprocessedValues = findAnnotationMatches(annotation, valuePath, word);
@@ -890,7 +890,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                     // Metadata field configs without a valuePath are just for
                     // adding information about fields captured in forEach's,
                     // such as extra processing steps
-                    if (field.getValuePath() == null || field.getValuePath().isEmpty())
+                    if (field.getValueXPath() == null || field.getValueXPath().isEmpty())
                         continue;
 
                     // Should we even apply this rule at the fragment level?
@@ -927,7 +927,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                     // This metadata field is matched by a for-each, but if it specifies its own xpath ignore it in the for-each section
                     // It will capture values on its own at another point in the outer loop.
                     // Note that we check whether there is any path at all: otherwise an identical path to the for-each would capture values twice.
-                    if (indexAsField.getValuePath() != null && !indexAsField.getValuePath().isEmpty())
+                    if (indexAsField.getValueXPath() != null && !indexAsField.getValueXPath().isEmpty())
                         return;
 
                     // Should we even apply this rule at the fragment level?
@@ -949,7 +949,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                     ensureFragmentBehaviour(indexAsFieldName, __ -> FragmentBehaviour.SEPARATE);
 
                 // NOTE: field may be a forEach, in which case indexAsFieldConfig is the actual field to index as
-                finder.xpathForEachStringValue(field.getValuePath(), node, (unprocessedValue) -> {
+                finder.xpathForEachStringValue(field.getValueXPath(), node, (unprocessedValue) -> {
                     unprocessedValue = StringUtil.sanitizeAndNormalizeUnicode(unprocessedValue);
                     for (String value: processStringMultipleValues(unprocessedValue, field.getCompiledProcessSteps())) {
                         if (indexAsFieldConfig == null) {

@@ -18,6 +18,10 @@ public class ConfigLinkValue {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String valuePath;
 
+    /** Fixed value to link to, instead of deriving it from valuePath */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String value;
+
     /** Field name to get from Lucene doc */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String valueField;
@@ -30,10 +34,13 @@ public class ConfigLinkValue {
     ProcessingStep processSteps = ProcessingInstruction.identity();
 
     void validate(InputFormatMessages messages) {
-        if (valuePath == null && valueField == null)
-            messages.error("Link value must have either valuePath or valueField");
-        if (valuePath != null && valueField != null)
-            messages.error("Link value may only define either valuePath or valueField");
+        if (valuePath == null && value == null && valueField == null)
+            messages.error("Link value must have either valuePath, value or valueField");
+        if (valuePath != null && value != null)
+            messages.error("Link value may only define one of valuePath or value");
+        int defined = (valuePath != null ? 1 : 0) + (value != null ? 1 : 0) + (valueField != null ? 1 : 0);
+        if (defined > 1)
+            messages.error("Link value may only define one of valuePath, value or valueField");
         for (ConfigProcessStep step : process) {
             step.validate(messages);
         }
@@ -43,8 +50,19 @@ public class ConfigLinkValue {
         return valuePath;
     }
 
+    public String getValue() {
+        return value;
+    }
+
+    @JsonIgnore
+    public String getValueXPath() {
+        if (valuePath != null)
+            return valuePath;
+        return value != null ? XPathUtil.fixedStringToXpath(value) : null;
+    }
+
     public void setValue(String value) {
-        this.valuePath = XPathUtil.fixedStringToXpath(value);
+        this.value = value;
     }
 
     public void setValuePath(String valuePath) {

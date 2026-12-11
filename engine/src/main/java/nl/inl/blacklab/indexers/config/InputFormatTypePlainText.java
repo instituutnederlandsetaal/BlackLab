@@ -107,8 +107,12 @@ public class InputFormatTypePlainText extends InputFormatTypeConfig {
                             punct.append(line, i, m.start());
                             i = m.end();
                             for (ConfigAnnotation annotation: annotatedField.getAnnotationsFlattened()) {
-                                String processedWord = annotation.getCompiledProcessSteps().performSingle(word, metadataFieldValues);
-                                if (annotation.getValuePath().equals(".")) {
+                                String sourceValue = annotation.getValuePath() == null ? annotation.getValue() : word;
+                                if (annotation.getValuePath() == null && sourceValue != null) {
+                                    String processedValue = annotation.getCompiledProcessSteps().performSingle(sourceValue, metadataFieldValues);
+                                    annotationValueAppend(annotation.getName(), processedValue, 1);
+                                } else if (".".equals(annotation.getValuePath())) {
+                                    String processedWord = annotation.getCompiledProcessSteps().performSingle(sourceValue, metadataFieldValues);
                                     annotationValueAppend(annotation.getName(), processedWord, 1);
                                 } else {
                                     throw new InvalidInputFormatConfig("Plain text annotation must have valuePath '.'");

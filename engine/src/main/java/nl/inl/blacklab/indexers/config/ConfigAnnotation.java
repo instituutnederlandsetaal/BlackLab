@@ -84,6 +84,10 @@ public class ConfigAnnotation {
     /** Where to find body text (XPath, or column number for tabular formats) */
     private String valuePath;
 
+    /** Fixed value to index, instead of deriving it from valuePath */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String value;
+
     /**
      * If valuePath consists only of digits, this is the integer value. Otherwise,
      * it is Integer.MAX_VALUE
@@ -215,6 +219,8 @@ public class ConfigAnnotation {
             step.validate(messages);
         for (ConfigProcessStep step : nameProcess)
             step.validate(messages);
+        if (valuePath != null && value != null)
+            messages.error(t + " may only define one of valuePath or value");
         if (captureXml)
             messages.warning("captureXml setting on " + id + " is deprecated, use XPath serialize(./node()) instead");
     }
@@ -223,12 +229,24 @@ public class ConfigAnnotation {
         return valuePath;
     }
 
+    public String getValue() {
+        return value;
+    }
+
+    @JsonIgnore
+    public String getValueXPath() {
+        if (valuePath != null)
+            return valuePath;
+        return value != null ? XPathUtil.fixedStringToXpath(value) : null;
+    }
+
     public void setValue(String value) {
-        this.valuePath = XPathUtil.fixedStringToXpath(value);
+        this.value = value;
     }
 
     public void setValuePath(String valuePath) {
         this.valuePath = valuePath;
+        valuePathInt = Integer.MAX_VALUE;
         if (valuePath != null && valuePath.matches("\\d+"))
             valuePathInt = Integer.parseInt(valuePath);
     }

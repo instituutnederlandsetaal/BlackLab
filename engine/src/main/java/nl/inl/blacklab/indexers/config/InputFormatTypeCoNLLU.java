@@ -241,9 +241,11 @@ public class InputFormatTypeCoNLLU extends InputFormatTypeTabularBase {
                         // Index all annotations defined in the config file
                         for (ConfigAnnotation annotation: annotatedField.getAnnotationsFlattened()) {
                             String value;
-                            if (StringUtils.isEmpty(annotation.getValuePath()))
+                            if (StringUtils.isEmpty(annotation.getValuePath()) && annotation.getValue() == null)
                                 continue; // e.g. mwt annotation doesn't have one
-                            if (annotation.isValuePathInteger()) {
+                            if (annotation.getValuePath() == null) {
+                                value = annotation.getValue();
+                            } else if (annotation.isValuePathInteger()) {
                                 int i = annotation.getValuePathInt() - 1;
                                 if (i < record.size()) {
                                     value = record.get(i);

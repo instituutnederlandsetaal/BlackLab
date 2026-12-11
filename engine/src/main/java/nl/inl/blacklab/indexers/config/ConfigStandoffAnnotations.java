@@ -56,6 +56,10 @@ public class ConfigStandoffAnnotations implements ConfigWithAnnotations {
      */
     private String valuePath;
 
+    /** Fixed value to index, instead of deriving it from valuePath */
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    private String value;
+
     /** containerPath for the metadata to capture, relative to current element (for type=FRAGMENT only!) */
     private String metadataContainerPath = ".";
 
@@ -125,6 +129,8 @@ public class ConfigStandoffAnnotations implements ConfigWithAnnotations {
         String t = "standoff annotations";
         messages.mustHave(t, path, "path");
         messages.mustHave(t, tokenRefPath, "tokenRefPath");
+        if (valuePath != null && value != null)
+            messages.error(t + " may only define one of valuePath or value");
         for (ConfigAnnotation a : annotations)
             a.validate(messages, false);
         switch (type) {
@@ -141,8 +147,8 @@ public class ConfigStandoffAnnotations implements ConfigWithAnnotations {
                     messages.error("Fragments cannot have a valuePath.");
             }
             case SPAN, RELATION -> {
-                if (valuePath.isEmpty())
-                    messages.error("Spans and relations must have a valuePath.");
+                if ((valuePath == null || valuePath.isEmpty()) && (value == null || value.isEmpty()))
+                    messages.error("Spans and relations must have a valuePath or value.");
                 if (spanEndPath.isEmpty())
                     messages.error("Relations must have a spanEndPath.");
             }
@@ -221,8 +227,19 @@ public class ConfigStandoffAnnotations implements ConfigWithAnnotations {
         return valuePath;
     }
 
+    public String getValue() {
+        return value;
+    }
+
+    @JsonIgnore
+    public String getValueXPath() {
+        if (valuePath != null)
+            return valuePath;
+        return value != null ? XPathUtil.fixedStringToXpath(value) : null;
+    }
+
     public void setValue(String value) {
-        this.valuePath = XPathUtil.fixedStringToXpath(value);
+        this.value = value;
     }
 
     public void setValuePath(String valuePath) {

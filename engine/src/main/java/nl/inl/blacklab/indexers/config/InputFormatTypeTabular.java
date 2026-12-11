@@ -278,7 +278,11 @@ public class InputFormatTypeTabular extends InputFormatTypeTabularBase {
                             for (ConfigAnnotation annotation : annotatedField.getAnnotationsFlattened()) {
                                 // Either column number or name
                                 String value;
-                                if (annotation.isValuePathInteger()) {
+                                if (annotation.getValuePath() == null) {
+                                    value = annotation.getValue();
+                                    if (value == null)
+                                        value = "";
+                                } else if (annotation.isValuePathInteger()) {
                                     int i = annotation.getValuePathInt() - 1;
                                     if (i < record.size())
                                         value = record.get(i);
