@@ -248,7 +248,8 @@ public class Index {
     }
 
     synchronized boolean closeIfIdle(long idleTimeMs, long now) {
-        if (index == null || indexer != null || !hasBeenIdle(lastAccessTime, idleTimeMs, now))
+        if (index == null || indexer != null || searchMan.getBlackLabCache().hasRunningSearchForIndex(index)
+                || !hasBeenIdle(lastAccessTime, idleTimeMs, now))
             return false;
 
         logger.info("Closing index {} after {} seconds of inactivity", id, idleTimeMs / 1000);

@@ -159,6 +159,12 @@ public class BlsCache implements SearchCache {
         }
     }
 
+    @Override
+    public synchronized boolean hasRunningSearchForIndex(BlackLabIndex index) {
+        return searches.values().stream()
+                .anyMatch(entry -> entry.isRunning() && entry.search().index().equals(index));
+    }
+
     /**
      * Get rid of all the cached Searches.
      *
