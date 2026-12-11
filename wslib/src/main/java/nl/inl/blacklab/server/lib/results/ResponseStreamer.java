@@ -1931,7 +1931,7 @@ public class ResponseStreamer {
     public void formatInfoResponse(ResultInputFormat result) {
         ds.startMap()
                 .entry("formatName", result.getConfig().getName())
-                .entry("configFileType", result.getConfig().getConfigFileType())
+                .entry("configFileType", result.getConfigFileType())
                 .entry("configFile", result.getFileContents())
                 .endMap();
     }

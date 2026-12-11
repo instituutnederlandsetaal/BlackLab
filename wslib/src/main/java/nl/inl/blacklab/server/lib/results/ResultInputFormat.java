@@ -13,6 +13,7 @@ import nl.inl.blacklab.server.exceptions.NotFound;
 
 public class ResultInputFormat {
     private final ConfigInputFormat config;
+    private final String configFileType;
 
     ResultInputFormat(String formatName) {
         InputFormatInfo inputFormat = DocumentFormats.getFormat(formatName).orElseThrow(
@@ -21,10 +22,20 @@ public class ResultInputFormat {
             throw new NotFound("NOT_FOUND", "Format '" + formatName
                     + "' is not configuration-based, and therefore cannot be displayed.");
         config = inputFormat.getConfig();
+        configFileType = config.getConfigFileType();
+    }
+
+    public ResultInputFormat(ConfigInputFormat config, String configFileType) {
+        this.config = config;
+        this.configFileType = configFileType;
     }
 
     public ConfigInputFormat getConfig() {
         return config;
+    }
+
+    public String getConfigFileType() {
+        return configFileType;
     }
 
     public String getXslt() {

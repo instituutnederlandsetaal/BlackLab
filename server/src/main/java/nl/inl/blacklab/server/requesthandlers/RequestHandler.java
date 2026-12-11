@@ -77,6 +77,7 @@ public abstract class RequestHandler {
     private static final String ENDPOINT_HITS_GROUPED_CSV = BlsPath.HITS.path() + SUFFIX_GROUPED_CSV;
     private static final String ENDPOINT_COLLOCATIONS     = BlsPath.COLLOCATIONS.path();
     private static final String ENDPOINT_DOCS             = BlsPath.DOCS.path();
+    private static final String ENDPOINT_INPUT_FORMAT     = "input-format";
     private static final String ENDPOINT_DOCS_CSV         = BlsPath.DOCS.path() + SUFFIX_CSV;
     private static final String ENDPOINT_DOCS_GROUPED     = BlsPath.DOCS.path() + SUFFIX_GROUPED;
     private static final String ENDPOINT_DOCS_GROUPED_CSV = BlsPath.DOCS.path() + SUFFIX_GROUPED_CSV;
@@ -120,6 +121,7 @@ public abstract class RequestHandler {
         availableHandlers.put(ENDPOINT_HITS_CSV,         RequestHandlerHitsCsv.class);
         availableHandlers.put(ENDPOINT_HITS_GROUPED,     RequestHandlerHitsGrouped.class);
         availableHandlers.put(ENDPOINT_HITS_GROUPED_CSV, RequestHandlerHitsCsv.class);
+        availableHandlers.put(ENDPOINT_INPUT_FORMAT,     RequestHandlerCorpusInputFormat.class);
         availableHandlers.put(ENDPOINT_PARSE_PATTERN,    RequestHandlerParsePattern.class);
         availableHandlers.put(ENDPOINT_RELATIONS,        RequestHandlerRelations.class);
         availableHandlers.put(ENDPOINT_SHARING,          RequestHandlerSharing.class);

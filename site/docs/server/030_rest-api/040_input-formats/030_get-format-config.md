@@ -6,6 +6,9 @@ Get the complete format configuration file for one of the available formats.
 
 **Method** : `GET`
 
+For the configuration stored in a corpus' index metadata, use
+`/blacklab-server/corpora/<corpus-name>/input-format`.
+
 ## Success Response
 
 **HTTP response code**: `200 OK`
