@@ -69,7 +69,12 @@ public class XPathUtil {
         if (!StringUtils.startsWith(xpath, "//"))
             xpath = StringUtils.stripStart(xpath, "/");
 
-        xpath = StringUtils.stripEnd(xpath, "./");
+        while (StringUtils.endsWith(xpath, "/") || StringUtils.endsWith(xpath, "/.")) {
+            if (StringUtils.endsWith(xpath, "/."))
+                xpath = StringUtils.removeEnd(xpath, "/.");
+            else
+                xpath = StringUtils.removeEnd(xpath, "/");
+        }
         return xpath;
     }
 
