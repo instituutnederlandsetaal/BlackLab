@@ -9,12 +9,12 @@
     <documents>3</documents>
   </count>
   <versionInfo>
-    <blacklabBuildTime>2026-12-11T08:16:41Z</blacklabBuildTime>
+    <blacklabBuildTime>VALUE_REMOVED</blacklabBuildTime>
     <blacklabVersion>6.0.0-SNAPSHOT</blacklabVersion>
-    <blacklabScmRevision>0bddffd</blacklabScmRevision>
+    <blacklabScmRevision>VALUE_REMOVED</blacklabScmRevision>
     <indexFormat>4</indexFormat>
-    <timeCreated>2026-12-11 08:20:54</timeCreated>
-    <timeModified>2026-12-11 08:20:54</timeModified>
+    <timeCreated>VALUE_REMOVED</timeCreated>
+    <timeModified>VALUE_REMOVED</timeModified>
   </versionInfo>
   <pidField>pid</pidField>
   <mainAnnotatedField>contents</mainAnnotatedField>

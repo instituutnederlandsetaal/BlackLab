@@ -10,6 +10,19 @@ const {corpusUrl} = require("./util");
 const SAVED_RESPONSES_PATH =  constants.SAVED_RESPONSES_PATH;
 const LATEST_TEST_OUTPUT_PATH = constants.LATEST_TEST_OUTPUT_PATH;
 
+function sanitizeBlsXmlResponse(response) {
+    // Remove variable values such as build time, version, etc. from response.
+    // This enables us to compare responses from tests.
+    return response.replace(/<blacklabBuildTime>.*?<\/blacklabBuildTime>/g, '<blacklabBuildTime>VALUE_REMOVED</blacklabBuildTime>')
+            .replace(/<blacklabScmRevision>.*?<\/blacklabScmRevision>/g, '<blacklabScmRevision>VALUE_REMOVED</blacklabScmRevision>')
+            .replace(/<timeModified>.*?<\/timeModified>/g, '<timeModified>VALUE_REMOVED</timeModified>')
+            .replace(/<timeCreated>.*?<\/timeCreated>/g, '<timeCreated>VALUE_REMOVED</timeCreated>')
+            .replace(/<searchTime>.*?<\/searchTime>/g, '<searchTime>VALUE_REMOVED</searchTime>')
+            .replace(/<countTime>.*?<\/countTime>/g, '<countTime>VALUE_REMOVED</countTime>')
+            .replace(/<timeMs>.*?<\/timeMs>/g, '<timeMs>VALUE_REMOVED</timeMs>')
+            .replace(/<clientIp>.*?<\/clientIp>/g, '<clientIp>VALUE_REMOVED</clientIp>');
+}
+
 /**
  * Remove variable values such as build time, version, etc. from response.
  *
@@ -196,7 +209,7 @@ function expectUnchanged(corpusName, category, testName, actualResponse) {
     const sanFileName = sanitizeFileName(testName);
 
     // Remove anything that's variable (e.g. search time) from the response.
-    const sanitized = isJson ? sanitizeBlsResponse(actualResponse) : actualResponse;
+    const sanitized = isJson ? sanitizeBlsResponse(actualResponse) : sanitizeBlsXmlResponse(actualResponse);
 
     // Stringify to JSON if we're saving the response to a file
     let toSave = '';
