@@ -23,6 +23,7 @@ public class TestBlsCache {
 
     private BLSConfig config;
     private BlsCache cache;
+    private LowMemoryMonitor lowMemoryMonitor;
 
     @Before
     public void setUp() {
@@ -30,8 +31,9 @@ public class TestBlsCache {
         config.getCache().setMaxNumberOfJobs(2);
         config.getCache().setTargetFreeMemMegs(0);
         config.getCache().setMinFreeMemForSearchMegs(0);
-        config.getPerformance().setMaxConcurrentSearches(1);
-        cache = new BlsCache(config, null);
+        config.getPerformance().setMaxConcurrentSearches(2);
+        lowMemoryMonitor = mock(LowMemoryMonitor.class);
+        cache = new BlsCache(config, null, lowMemoryMonitor);
     }
 
     @After
@@ -174,5 +176,64 @@ public class TestBlsCache {
 
         assertEquals(1, cache.getStatus().get("numberOfSearches"));
         assertEquals(1, cache.getContents(false).size());
+    }
+
+    @Test
+    public void testLowMemoryCancelsRunningAndEvictsFinishedWithoutStartingQueued() {
+        synchronized (cache) {
+            BlsCacheEntry<?> running = addEntry(30, false, true);
+            BlsCacheEntry<?> queued = addEntry(20, false, false);
+            BlsCacheEntry<?> finished = addEntry(10, true, true);
+            BlsCacheEntry<?> cancelled = addEntry(5, true, true);
+            when(cancelled.isCancelled()).thenReturn(true);
+            when(lowMemoryMonitor.isLowMemoryAfterCollection()).thenReturn(true);
+
+            cache.updateCache();
+
+            verify(running).setReason("Search aborted because the server is running low on memory. Please try again later.");
+            verify(running).cancel(true);
+            verify(queued, never()).start();
+            assertTrue(cache.containsKey(running.search()));
+            assertTrue(cache.containsKey(queued.search()));
+            assertTrue(cache.containsKey(cancelled.search()));
+            assertFalse(cache.containsKey(finished.search()));
+        }
+    }
+
+    @Test
+    public void testLowMemoryEvictsSearchThatFinishedDuringCancellation() {
+        synchronized (cache) {
+            BlsCacheEntry<?> running = addEntry(30, false, true);
+            when(running.isDone()).thenReturn(true);
+            when(lowMemoryMonitor.isLowMemoryAfterCollection()).thenReturn(true);
+
+            cache.updateCache();
+
+            verify(running).cancel(true);
+            assertFalse(cache.containsKey(running.search()));
+        }
+    }
+
+    @Test
+    public void testPressureLimitsConcurrencyButAllowsProgress() {
+        synchronized (cache) {
+            BlsCacheEntry<?> running = addEntry(30, false, true);
+            BlsCacheEntry<?> queued = addEntry(20, false, false);
+            when(lowMemoryMonitor.isUnderPressure()).thenReturn(true);
+
+            cache.startSearchIfPossible(false);
+            verify(queued, never()).start();
+
+            when(running.isRunning()).thenReturn(false);
+            cache.startSearchIfPossible(false);
+            verify(queued).start();
+
+            when(queued.wasStarted()).thenReturn(true);
+            when(queued.isRunning()).thenReturn(true);
+            BlsCacheEntry<?> next = addEntry(10, false, false);
+            when(lowMemoryMonitor.isUnderPressure()).thenReturn(false);
+            cache.startSearchIfPossible(false);
+            verify(next).start();
+        }
     }
 }
