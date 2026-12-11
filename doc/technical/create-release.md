@@ -32,6 +32,10 @@ export BL_SNAPSHOT_VERSION=... # e.g. 5.1.0-SNAPSHOT
 # Prepare release
 scripts/set-version.sh "$BL_RELEASE_VERSION" # set Maven project version
 
+# Update test/data/saved-responses/test/info/corpus XML.json (version)
+# Test, commit and push
+# (TODO: remove BL version from response for testing)
+
 # Create tag
 git tag -a "v$BL_RELEASE_VERSION"
 

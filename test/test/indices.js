@@ -262,7 +262,6 @@ if (process.env.SKIP_INDEXING_TESTS !== 'true') { // not all targets implement t
                 .set('Accept', 'application/json');
             addDefaultHeaders(corpusInputFormatReq);
             const corpusInputFormatRes = await corpusInputFormatReq.send();
-            console.log("Corpus input format response body:", corpusInputFormatRes.body);
             assert.isTrue(corpusInputFormatRes.ok, 'Error getting corpus input format');
             assert.equal(corpusInputFormatRes.body.configFile, fs.readFileSync(INPUT_FORMAT_PATH, READ_FILE_OPTS), "Corpus format doesn't equal format file on disk");
 
