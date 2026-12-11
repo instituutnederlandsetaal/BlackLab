@@ -107,10 +107,18 @@ public class BlsCache implements SearchCache {
 
     private CleanupSearchesThread cleanupThread;
 
+    private final LowMemoryMonitor lowMemoryMonitor;
+
     private String previousCacheStatsMessage = "";
 
     public BlsCache(BLSConfig blsConfig, @SuppressWarnings("unused") ExecutorService executorService) {
+        this(blsConfig, executorService, new LowMemoryMonitor());
+    }
+
+    BlsCache(BLSConfig blsConfig, @SuppressWarnings("unused") ExecutorService executorService,
+            LowMemoryMonitor lowMemoryMonitor) {
         this.config = blsConfig.getCache();
+        this.lowMemoryMonitor = lowMemoryMonitor;
         this.maxConcurrentSearches = blsConfig.getPerformance().getMaxConcurrentSearches();
         this.abandonedCountAbortTimeSec = blsConfig.getPerformance().getAbandonedCountAbortTimeSec();
         this.trace = blsConfig.getLog().getTrace().isCache();
@@ -365,6 +373,20 @@ public class BlsCache implements SearchCache {
      * Remove older finished searches from cache. Start a queued search if load is low enough.
      */
     synchronized void updateCache() {
+        if (lowMemoryMonitor.isLowMemoryAfterCollection()) {
+            logger.warn("Heap usage remains high after garbage collection; aborting running searches and clearing cached results");
+            Iterator<BlsCacheEntry<? extends SearchResult>> it = this.searches.values().iterator();
+            while (it.hasNext()) {
+                BlsCacheEntry<?> search = it.next();
+                if (search.isRunning()) {
+                    search.setReason("Search aborted because the server is running low on memory. Please try again later.");
+                    search.cancel(true);
+                } else if (search.isDone() && !search.isCancelled()) {
+                    it.remove();
+                }
+            }
+            return;
+        }
         long resultsObjectsInCache = estimateResultObjectsInCache();
         cacheSizeBytes = resultsObjectsInCache * SIZE_OF_HIT;
 

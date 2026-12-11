@@ -23,6 +23,7 @@ public class TestBlsCache {
 
     private BLSConfig config;
     private BlsCache cache;
+    private LowMemoryMonitor lowMemoryMonitor;
 
     @Before
     public void setUp() {
@@ -31,7 +32,8 @@ public class TestBlsCache {
         config.getCache().setTargetFreeMemMegs(0);
         config.getCache().setMinFreeMemForSearchMegs(0);
         config.getPerformance().setMaxConcurrentSearches(1);
-        cache = new BlsCache(config, null);
+        lowMemoryMonitor = mock(LowMemoryMonitor.class);
+        cache = new BlsCache(config, null, lowMemoryMonitor);
     }
 
     @After
@@ -174,5 +176,27 @@ public class TestBlsCache {
 
         assertEquals(1, cache.getStatus().get("numberOfSearches"));
         assertEquals(1, cache.getContents(false).size());
+    }
+
+    @Test
+    public void testLowMemoryCancelsRunningAndEvictsFinishedWithoutStartingQueued() {
+        synchronized (cache) {
+            BlsCacheEntry<?> running = addEntry(30, false, true);
+            BlsCacheEntry<?> queued = addEntry(20, false, false);
+            BlsCacheEntry<?> finished = addEntry(10, true, true);
+            BlsCacheEntry<?> cancelled = addEntry(5, true, true);
+            when(cancelled.isCancelled()).thenReturn(true);
+            when(lowMemoryMonitor.isLowMemoryAfterCollection()).thenReturn(true);
+
+            cache.updateCache();
+
+            verify(running).setReason("Search aborted because the server is running low on memory. Please try again later.");
+            verify(running).cancel(true);
+            verify(queued, never()).start();
+            assertTrue(cache.containsKey(running.search()));
+            assertTrue(cache.containsKey(queued.search()));
+            assertTrue(cache.containsKey(cancelled.search()));
+            assertFalse(cache.containsKey(finished.search()));
+        }
     }
 }
