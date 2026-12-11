@@ -1,11 +1,10 @@
 package nl.inl.blacklab.codec.tokens;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
-
 import org.apache.lucene.store.IndexInput;
 import org.apache.lucene.store.IndexOutput;
+
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 /**
  * Tokens codec that uses run-length encoding.
@@ -104,7 +103,7 @@ public class TokensCodecRunLengthEncoded implements TokensCodec {
         private final long blockDataStart;
 
         /** Cache of blocks (partially or fully decoded) in this doc, by block number */
-        Map<Integer, Block> blocks = new HashMap<>();
+        Int2ObjectOpenHashMap<Block> blocks = new Int2ObjectOpenHashMap<>();
 
         public Doc(IndexInput tokensFile, long docTokensOffset) throws IOException {
             this.tokensFile = tokensFile;

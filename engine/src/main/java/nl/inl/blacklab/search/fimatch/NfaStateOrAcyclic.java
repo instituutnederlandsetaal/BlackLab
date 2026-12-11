@@ -9,6 +9,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
 /**
  * An OR-node where none of the clauses cycle back to an earlier node. This can
  * be evaluated more efficiently, by finding matches for each of the clauses,
@@ -44,7 +46,7 @@ public class NfaStateOrAcyclic extends NfaState {
     public boolean findMatchesInternal(ForwardIndexDocument fiDoc, int pos, int direction, Set<Integer> matchEnds) {
         // OR/Split state. Find matches for all alternatives.
         boolean clauseMatched = false;
-        Set<Integer> clauseMatchEnds = new HashSet<>();
+        Set<Integer> clauseMatchEnds = new IntOpenHashSet();
         if (clausesAllSameLength) {
             // We can short-circuit as soon as we find a single clause hit, because there can only be one match end.
             for (NfaState clause : clauses) {

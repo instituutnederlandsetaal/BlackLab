@@ -10,6 +10,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
 public class NfaStateAnd extends NfaState {
 
     final List<NfaState> nextStates;
@@ -27,7 +29,7 @@ public class NfaStateAnd extends NfaState {
         // Split state. Find matches for all alternatives.
         Set<Integer> newHitsFound = null;
         for (NfaState nextState : nextStates) {
-            Set<Integer> matchesForClause = new HashSet<>();
+            Set<Integer> matchesForClause = new IntOpenHashSet();
             if (!nextState.findMatchesInternal(fiDoc, pos, direction, matchesForClause))
                 return false; // short-circuit
             if (newHitsFound == null) {

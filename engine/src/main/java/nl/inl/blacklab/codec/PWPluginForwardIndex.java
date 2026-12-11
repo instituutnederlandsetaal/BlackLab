@@ -21,6 +21,7 @@ import org.apache.lucene.util.BytesRef;
 
 import com.ibm.icu.text.Collator;
 
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import nl.inl.blacklab.Constants;
 import nl.inl.blacklab.analysis.PayloadUtils;
@@ -63,7 +64,7 @@ class PWPluginForwardIndex implements PWPlugin {
      * (we do this per annotated field, e.g. contents, NOT per annotation, e.g. contents%word@s,
      * because all annotations on the same field have the same length)
      */
-    private final Map<String, Map<Integer, Integer>> docLengthsPerAnnotatedField = new HashMap<>();
+    private final Map<String, Int2IntOpenHashMap> docLengthsPerAnnotatedField = new HashMap<>();
 
     /**
      * Keep track of where we can find term occurrences per document so we can reverse term vector
@@ -265,8 +266,8 @@ class PWPluginForwardIndex implements PWPlugin {
             return false;
 
         // Make sure doc lengths are shared between all annotations for a single annotated field.
-        Map<Integer, Integer> docLengths = docLengthsPerAnnotatedField.computeIfAbsent(
-                AnnotatedFieldNameUtil.getBaseName(fieldInfo.name), __ -> new HashMap<>());
+        Int2IntOpenHashMap docLengths = docLengthsPerAnnotatedField.computeIfAbsent(
+                AnnotatedFieldNameUtil.getBaseName(fieldInfo.name), __ -> new Int2IntOpenHashMap());
 
         // Write the term vector file and keep track of where we can find term occurrences per document,
         // so we can turn this into the actual forward index below.
@@ -418,7 +419,7 @@ class PWPluginForwardIndex implements PWPlugin {
 
                 // Make sure we know our document lengths
                 String annotatedFieldName = AnnotatedFieldNameUtil.getBaseName(luceneField);
-                Map<Integer, Integer> docLengths = docLengthsPerAnnotatedField.get(annotatedFieldName);
+                Int2IntOpenHashMap docLengths = docLengthsPerAnnotatedField.get(annotatedFieldName);
 
                 // For each document...
                 for (int docId = 0; docId < postingsWriter.maxDoc(); docId++) {
