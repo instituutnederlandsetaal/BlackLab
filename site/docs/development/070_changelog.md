@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Upgraded to Lucene 10 snd Java 21.
+- Upgraded to Lucene 10 and Java 21.
 - API v4 responses include a WARNING_DEPRECATED_API key.
 
 ## Changes in v5.1.0

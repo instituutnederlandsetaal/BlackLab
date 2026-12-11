@@ -30,7 +30,7 @@ BlackLab was developed at the [Dutch Language Institute](https://ivdnt.org). It 
 
 BlackLab 6 (6.0.0) uses Lucene 10 and Java 21, mainly providing performance improvements.
 
-BlackLab 5 (5.0.1) has a new [plugin](/development/customization/) system, [collocations support](/server/rest-api/search/collocations), metadata on [fragments](/guide/index-your-data/metadata#metadata-on-fragments) of documents, and many other improvements. See the [changelog](/development/changelog) for more details.
+BlackLab 5 (5.1.0) has a new [plugin](/development/customization/) system, [collocations support](/server/rest-api/search/collocations), metadata on [fragments](/guide/index-your-data/metadata#metadata-on-fragments) of documents, and many other improvements. See the [changelog](/development/changelog) for more details.
 
 BlackLab 4 (4.1.1) has [dependency relations](/guide/query-language/relations) and [parallel corpora](/guide/query-language/parallel) support.
 :::
