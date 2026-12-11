@@ -418,7 +418,9 @@ public class ConfigInputFormat {
                 return formatFileContents;
             if (readFromFile == null)
                 return "(configuration file not available)";
-            return IOUtils.toString(getFormatFile());
+            try (BufferedReader reader = getFormatFile()) {
+                return IOUtils.toString(reader);
+            }
         } catch (IOException e) {
             throw new InvalidInputFormatConfig(e);
         }

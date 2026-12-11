@@ -152,6 +152,11 @@ public class MockIndexMetadata implements IndexMetadata {
     }
 
     @Override
+    public String documentFormatConfigFileContents() {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public String indexFormat() {
         throw new UnsupportedOperationException();
     }

@@ -516,6 +516,11 @@ public class IndexMetadataImpl implements IndexMetadataWriter {
         return documentFormat;
     }
 
+    @Override
+    public String documentFormatConfigFileContents() {
+        return documentFormatConfigFileContents;
+    }
+
     /**
      * What version of the index format is this?
      *
