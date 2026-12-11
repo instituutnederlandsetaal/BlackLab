@@ -256,15 +256,6 @@ if (process.env.SKIP_INDEXING_TESTS !== 'true') { // not all targets implement t
             expectUnchanged('test', 'indices', 'create-delete-add-to-index', addReq.body);
             assert.isTrue(addReq.ok, 'Error adding to index');
 
-            const deleteInputFormatReq = httpRequest.execute(constants.SERVER_URL)
-                .delete('/input-formats/' + constants.BLACKLAB_USER + ":" + formatName)
-                .query({ api: constants.TEST_API_VERSION })
-                .set('Accept', 'application/json');
-            addDefaultHeaders(deleteInputFormatReq);
-            const deleteInputFormatRes = await deleteInputFormatReq.send();
-            expectUnchanged('test', 'indices', 'create-delete-delete-format', deleteInputFormatRes.body);
-            assert.isTrue(deleteInputFormatRes.ok, 'Error deleting input format');
-
             const corpusInputFormatReq = httpRequest.execute(constants.SERVER_URL)
                 .get('/corpora/' + constants.BLACKLAB_USER + ":" + indexName + '/input-format')
                 .query({ api: constants.TEST_API_VERSION })
@@ -291,6 +282,15 @@ if (process.env.SKIP_INDEXING_TESTS !== 'true') { // not all targets implement t
             const deleteRes = await deleteReq.send();
             expectUnchanged('test', 'indices', 'create-delete-delete-index', deleteRes.body);
             assert.isTrue(deleteRes.ok, 'Error deleting index');
+
+            const deleteInputFormatReq = httpRequest.execute(constants.SERVER_URL)
+                .delete('/input-formats/' + constants.BLACKLAB_USER + ":" + formatName)
+                .query({ api: constants.TEST_API_VERSION })
+                .set('Accept', 'application/json');
+            addDefaultHeaders(deleteInputFormatReq);
+            const deleteInputFormatRes = await deleteInputFormatReq.send();
+            expectUnchanged('test', 'indices', 'create-delete-delete-format', deleteInputFormatRes.body);
+            assert.isTrue(deleteInputFormatRes.ok, 'Error deleting input format');
         });
     });
 }
