@@ -72,6 +72,13 @@ public interface IndexMetadata extends Freezable {
     String documentFormat();
 
     /**
+     * The contents of the input format configuration used to create this index.
+     *
+     * @return the configuration contents, or a marker if unavailable
+     */
+    String documentFormatConfigFileContents();
+
+    /**
      * What version of the index format is this?
      * @return the index format version
      */
