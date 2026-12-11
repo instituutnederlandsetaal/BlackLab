@@ -14,6 +14,8 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import nl.inl.blacklab.exceptions.ErrorOpeningIndex;
 import nl.inl.blacklab.exceptions.IndexVersionMismatch;
@@ -45,6 +47,8 @@ import nl.inl.blacklab.server.search.SearchManager;
  * suddenly be closed, or begin indexing new data, or even be deleted.
  */
 public class Index {
+
+    private static final Logger logger = LogManager.getLogger(Index.class);
 
     private static final String SHARE_WITH_USERS_FILENAME = ".shareWithUsers";
 
@@ -78,6 +82,8 @@ public class Index {
      */
     private BlackLabIndex index;
     private Indexer indexer;
+
+    private long lastAccessTime = System.currentTimeMillis();
 
     /** List of users who may access this index (read-only). */
     private List<String> shareWithUsers = new ArrayList<>();
@@ -229,13 +235,29 @@ public class Index {
     private synchronized void openForSearching() throws ServiceUnavailable, ErrorOpeningIndex {
         cleanupClosedIndexerOrThrow();
 
-        if (this.index != null)
+        if (this.index != null) {
+            lastAccessTime = System.currentTimeMillis();
             return;
+        }
 
         //logger.debug("    Opening index '" + id + "', dir = " + dir);
         index = searchMan.blackLabInstance().open(this.dir);
         index.setCache(searchMan.getBlackLabCache());
+        lastAccessTime = System.currentTimeMillis();
         //logger.debug("Done opening index '" + id + "'");
+    }
+
+    synchronized boolean closeIfIdle(long idleTimeMs, long now) {
+        if (index == null || indexer != null || !hasBeenIdle(lastAccessTime, idleTimeMs, now))
+            return false;
+
+        logger.info("Closing index {} after {} seconds of inactivity", id, idleTimeMs / 1000);
+        close();
+        return true;
+    }
+
+    static boolean hasBeenIdle(long lastAccessTime, long idleTimeMs, long now) {
+        return now - lastAccessTime >= idleTimeMs;
     }
 
     /**
