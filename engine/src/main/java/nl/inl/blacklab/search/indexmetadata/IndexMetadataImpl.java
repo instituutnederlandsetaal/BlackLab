@@ -29,6 +29,7 @@ import jakarta.xml.bind.annotation.XmlTransient;
 import nl.inl.blacklab.exceptions.BlackLabException;
 import nl.inl.blacklab.exceptions.DocumentFormatNotFound;
 import nl.inl.blacklab.exceptions.InvalidIndex;
+import nl.inl.blacklab.exceptions.InvalidInputFormatConfig;
 import nl.inl.blacklab.forwardindex.AnnotationForwardIndex;
 import nl.inl.blacklab.forwardindex.FieldForwardIndex;
 import nl.inl.blacklab.index.BLFieldType;
@@ -612,6 +613,27 @@ public class IndexMetadataImpl implements IndexMetadataWriter {
     public synchronized AnnotatedField registerAnnotatedField(AnnotatedFieldWriter fieldWriter) {
         String fieldName = fieldWriter.name();
         AnnotatedFieldImpl cf = annotatedFields.get(fieldName);
+        int metadataDocs = metadataDocument.getDocumentId() >= 0 ? 1 : 0;
+        if (indexWriter.writer().getNumberOfDocs() > metadataDocs) {
+            for (AnnotationWriter writer: fieldWriter.annotationWriters()) {
+                Annotation existing = cf == null ? null : cf.annotations().get(writer.name());
+                if (writer.hasForwardIndex() != (existing != null && existing.hasForwardIndex()) ||
+                        (writer.hasForwardIndex() && writer.mainSensitivity() !=
+                                (existing.hasSensitivity(MatchSensitivity.SENSITIVE) ?
+                                        MatchSensitivity.SENSITIVE : MatchSensitivity.INSENSITIVE))) {
+                    throw new InvalidInputFormatConfig("Cannot change the forward index for annotation '" +
+                            fieldName + "%" + writer.name() + "' in a non-empty corpus; reindex the corpus.");
+                }
+            }
+            if (cf != null) {
+                for (Annotation existing: cf.annotations()) {
+                    if (existing.hasForwardIndex() && !fieldWriter.hasAnnotation(existing.name())) {
+                        throw new InvalidInputFormatConfig("Missing forward-indexed annotation '" +
+                                fieldName + "%" + existing.name() + "' in a non-empty corpus; reindex the corpus.");
+                    }
+                }
+            }
+        }
         if (cf == null) {
             ensureNotFrozen();
 

@@ -188,9 +188,6 @@ public class InputFormatTypeExample extends InputFormatTypeBase {
             }
 
             private void createAnnotatedFieldWriter(ConfigAnnotatedField fieldContents) {
-                // Add the configured field to our index metadata
-                getDocWriter().metadata().annotatedFields().addFromConfig(fieldContents);
-
                 // Create a AnnotatedFieldWriter for this field so we can index it
                 ConfigAnnotation mainAnnotation = ConfigAnnotatedField.determineMainAnnotation(fieldContents);
                 AnnotatedFieldWriter contents = new AnnotatedFieldWriter(getDocWriter(), fieldContents.getName(),
