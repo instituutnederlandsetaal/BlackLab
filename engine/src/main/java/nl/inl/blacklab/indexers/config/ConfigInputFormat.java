@@ -152,7 +152,7 @@ public class ConfigInputFormat {
                 finder.validateXPath(standoff.getPath());
                 finder.validateXPath(standoff.getTokenRefPath());
                 finder.validateXPath(standoff.getTargetVersionPath());
-                finder.validateXPath(standoff.getValuePath());
+                finder.validateXPath(standoff.getValueXPath());
                 finder.validateXPath(standoff.getSpanEndPath());
                 finder.validateXPath(standoff.getMetadataContainerPath());
                 for (ConfigAnnotation annotation: standoff.getAnnotations()) {
@@ -174,7 +174,7 @@ public class ConfigInputFormat {
     private static void validateAnnotation(ConfigAnnotation annotation, XPathFinder finder) {
         finder.validateXPath(annotation.getBasePath());
         finder.validateXPath(annotation.getNamePath());
-        finder.validateXPath(annotation.getValuePath());
+        finder.validateXPath(annotation.getValueXPath());
         finder.validateXPath(annotation.getForEachPath());
     }
 
@@ -182,7 +182,7 @@ public class ConfigInputFormat {
         finder.validateXPath(block.getContainerPath());
         for (ConfigMetadataField metadataField: block.getFields()) {
             finder.validateXPath(metadataField.getNamePath());
-            finder.validateXPath(metadataField.getValuePath());
+            finder.validateXPath(metadataField.getValueXPath());
             finder.validateXPath(metadataField.getForEachPath());
         }
     }

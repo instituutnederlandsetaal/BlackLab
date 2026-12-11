@@ -30,6 +30,10 @@ public class ConfigAttribute {
      */
     private String valuePath;
 
+    /** Fixed value to index, instead of deriving it from valuePath */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String value;
+
     /**
      * How to process annotation values (if at all)
      */
@@ -54,8 +58,19 @@ public class ConfigAttribute {
         return valuePath;
     }
 
+    public String getValue() {
+        return value;
+    }
+
+    @JsonIgnore
+    public String getValueXPath() {
+        if (valuePath != null)
+            return valuePath;
+        return value != null ? XPathUtil.fixedStringToXpath(value) : null;
+    }
+
     public void setValue(String value) {
-        this.valuePath = XPathUtil.fixedStringToXpath(value);
+        this.value = value;
     }
 
     public void setValuePath(String valuePath) {
@@ -89,7 +104,9 @@ public class ConfigAttribute {
 
     void validate(InputFormatMessages messages) {
         messages.mustHave("extra attribute", name, "name");
-        if (!exclude)
+        if (valuePath != null && value != null)
+            messages.error("extra attribute may only define one of valuePath or value");
+        if (!exclude && valuePath == null && value == null)
             messages.mustHave("extra attribute", valuePath, "valuePath");
         for (ConfigProcessStep step: process) {
             step.validate(messages);

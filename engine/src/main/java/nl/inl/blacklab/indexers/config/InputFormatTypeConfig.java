@@ -243,7 +243,7 @@ public abstract class InputFormatTypeConfig extends InputFormatTypeBase {
                 // Resolve linkPaths to get the information needed to fetch the document
                 List<String> results = new ArrayList<>();
                 for (ConfigLinkValue linkValue: ld.getLinkValues()) {
-                    String valuePath = linkValue.getValuePath();
+                    String valuePath = linkValue.getValueXPath();
                     String valueField = linkValue.getValueField();
                     if (valuePath != null) {
                         // Resolve value using XPath

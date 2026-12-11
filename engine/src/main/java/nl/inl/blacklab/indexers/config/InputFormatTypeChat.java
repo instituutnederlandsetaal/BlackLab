@@ -476,7 +476,10 @@ public class InputFormatTypeChat extends InputFormatTypeConfig {
                 for (String word : words) {
                     beginWord();
                     for (ConfigAnnotation annot : currentAnnotatedFieldConfig.getAnnotationsFlattened()) {
-                        String processed = annot.getCompiledProcessSteps().performSingle(word, metadataFieldValues);
+                        String sourceValue = annot.getValuePath() == null ? annot.getValue() : word;
+                        if (sourceValue == null)
+                            continue;
+                        String processed = annot.getCompiledProcessSteps().performSingle(sourceValue, metadataFieldValues);
                         annotationValueAppend(annot.getName(), processed, 1);
                     }
                     endWord();

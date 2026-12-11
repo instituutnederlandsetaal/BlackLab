@@ -64,6 +64,10 @@ public class ConfigMetadataField {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private String valuePath;
 
+    /** Fixed value to index, instead of deriving it from valuePath */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String value;
+
     /** How to process annotation values (if at all) */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private final List<ConfigProcessStep> process = new ArrayList<>();
@@ -154,6 +158,8 @@ public class ConfigMetadataField {
             if (role == MetadataField.Role.PID)
                 messages.foundPidField(name); // (detects duplicate pid fields)
         }
+        if (valuePath != null && value != null)
+            messages.error(t + " may only define one of valuePath or value");
         for (ConfigProcessStep step : process) {
             step.validate(messages);
         }
@@ -167,7 +173,7 @@ public class ConfigMetadataField {
     }
 
     public void setValue(String value) {
-        this.valuePath = XPathUtil.fixedStringToXpath(value);
+        this.value = value;
     }
 
     public void setValuePath(String valuePath) {
@@ -176,6 +182,17 @@ public class ConfigMetadataField {
 
     public String getValuePath() {
         return valuePath;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    @JsonIgnore
+    public String getValueXPath() {
+        if (valuePath != null)
+            return valuePath;
+        return value != null ? XPathUtil.fixedStringToXpath(value) : null;
     }
 
     public String getForEachPath() {
