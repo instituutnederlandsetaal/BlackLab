@@ -262,17 +262,25 @@ if (process.env.SKIP_INDEXING_TESTS !== 'true') { // not all targets implement t
                 .set('Accept', 'application/json');
             addDefaultHeaders(corpusInputFormatReq);
             const corpusInputFormatRes = await corpusInputFormatReq.send();
+            console.log("Corpus input format response body:", corpusInputFormatRes.body);
             assert.isTrue(corpusInputFormatRes.ok, 'Error getting corpus input format');
-            assert.equal(corpusInputFormatRes.body.configFile, fs.readFileSync(INPUT_FORMAT_PATH, READ_FILE_OPTS));
+            assert.equal(corpusInputFormatRes.body.configFile, fs.readFileSync(INPUT_FORMAT_PATH, READ_FILE_OPTS), "Corpus format doesn't equal format file on disk");
 
             const corpusInputFormatXsltReq = httpRequest.execute(constants.SERVER_URL)
                 .get('/corpora/' + constants.BLACKLAB_USER + ":" + indexName + '/input-format/xslt')
                 .query({ api: constants.TEST_API_VERSION })
+                .buffer()
+                .parse((res, callback) => {
+                    res.setEncoding('utf8');
+                    let text = '';
+                    res.on('data', chunk => { text += chunk; });
+                    res.on('end', () => callback(null, text));
+                })
                 .set('Accept', 'application/xml');
             addDefaultHeaders(corpusInputFormatXsltReq);
             const corpusInputFormatXsltRes = await corpusInputFormatXsltReq.send();
             assert.isTrue(corpusInputFormatXsltRes.ok, 'Error getting corpus input format XSLT');
-            assert.include(corpusInputFormatXsltRes.text, '<xsl:stylesheet');
+            assert.include(corpusInputFormatXsltRes.body, '<xsl:stylesheet', "Response doesn't look like an XSLT stylesheet");
 
             const deleteReq = httpRequest.execute(constants.SERVER_URL)
                 .delete('/corpora/' + constants.BLACKLAB_USER + ":" + indexName)
