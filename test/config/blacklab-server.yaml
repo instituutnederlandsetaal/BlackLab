@@ -29,6 +29,9 @@ performance:
     # search may queue all other searches until it's done)
     maxThreadsPerSearch: -1
 
+    # How long to keep an unused index open, in seconds (0 to disable cleanup).
+    maxIndexIdleTimeSec: 3600
+
 
 # Settings for diagnosing problems
 debug:

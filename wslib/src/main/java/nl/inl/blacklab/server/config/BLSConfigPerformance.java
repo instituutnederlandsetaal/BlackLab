@@ -21,6 +21,9 @@ public class BLSConfigPerformance {
     /** When to abort a count that no client has asked for (seconds). */
     int abandonedCountAbortTimeSec = 30;
 
+    /** How long to keep an unused index open (seconds). */
+    int maxIndexIdleTimeSec = 3600;
+
     public int getMaxConcurrentSearches() {
         if (maxConcurrentSearches < 0)
             setDefaultMaxConcurrentSearches();
@@ -59,6 +62,15 @@ public class BLSConfigPerformance {
     @SuppressWarnings("unused")
     public void setAbandonedCountAbortTimeSec(int abandonedCountAbortTimeSec) {
         this.abandonedCountAbortTimeSec = abandonedCountAbortTimeSec;
+    }
+
+    public int getMaxIndexIdleTimeSec() {
+        return maxIndexIdleTimeSec;
+    }
+
+    @SuppressWarnings("unused")
+    public void setMaxIndexIdleTimeSec(int maxIndexIdleTimeSec) {
+        this.maxIndexIdleTimeSec = maxIndexIdleTimeSec;
     }
 
 }

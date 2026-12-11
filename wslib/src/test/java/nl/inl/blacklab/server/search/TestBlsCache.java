@@ -102,6 +102,18 @@ public class TestBlsCache {
     }
 
     @Test
+    public void testRunningSearchPreventsIdleIndexCleanup() {
+        BlackLabIndex index = mock(BlackLabIndex.class);
+        BlsCacheEntry<?> running = addEntry(30, false, true);
+        when(running.search().index()).thenReturn(index);
+
+        assertTrue(cache.hasRunningSearchForIndex(index));
+
+        when(running.isRunning()).thenReturn(false);
+        assertFalse(cache.hasRunningSearchForIndex(index));
+    }
+
+    @Test
     public void testEntryLimitPreservesAbortedSearchCooldown() {
         synchronized (cache) {
             config.getCache().setMaxNumberOfJobs(1);

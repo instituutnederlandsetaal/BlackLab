@@ -15,6 +15,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.IOFileFilter;
@@ -65,6 +68,8 @@ public class IndexManager {
      */
     private static final int REMOVED_INDICES_MONITOR_CHECK_IN_MS = 1000;
 
+    private static final int IDLE_INDEX_CLEANUP_CHECK_INTERVAL_MINUTES = 1;
+
     /** File in user dir containing the original user id */
     public static final String USER_ID_FILE_NAME = ".userId";
 
@@ -81,6 +86,8 @@ public class IndexManager {
 
     private FileAlterationMonitor removedIndicesMonitor;
 
+    private final ScheduledExecutorService idleIndexCleanupExecutor;
+
     /**
      * Manages the loaded user document formats and exposes them to BlackLab-core
      * for use.
@@ -94,6 +101,11 @@ public class IndexManager {
 
     public IndexManager(SearchManager searchMan, BLSConfig blsConfig) throws ConfigurationException {
         this.searchMan = searchMan;
+        idleIndexCleanupExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread thread = new Thread(r, "blacklab-idle-index-cleanup");
+            thread.setDaemon(true);
+            return thread;
+        });
 
         // List of index collections dirs (and/or single index dirs)
         List<String> indexes = blsConfig.getIndexLocations();
@@ -153,8 +165,12 @@ public class IndexManager {
         try {
             removedIndicesMonitor = startRemovedIndicesMonitor(allDirs, REMOVED_INDICES_MONITOR_CHECK_IN_MS);
         } catch (Exception ex) {
+            idleIndexCleanupExecutor.shutdownNow();
             throw BlackLabException.wrapRuntime(ex);
         }
+        idleIndexCleanupExecutor.scheduleWithFixedDelay(this::closeIdleIndices,
+                IDLE_INDEX_CLEANUP_CHECK_INTERVAL_MINUTES, IDLE_INDEX_CLEANUP_CHECK_INTERVAL_MINUTES,
+                TimeUnit.MINUTES);
     }
 
     public static IndexManager get() {
@@ -162,14 +178,31 @@ public class IndexManager {
     }
 
     public synchronized void cleanup() {
-        if (removedIndicesMonitor == null)
+        idleIndexCleanupExecutor.shutdownNow();
+        if (removedIndicesMonitor != null) {
+            try {
+                removedIndicesMonitor.stop();
+            } catch (Exception e) {
+                logger.warn("Error stopping removed indices monitor", e);
+            } finally {
+                removedIndicesMonitor = null;
+            }
+        }
+    }
+
+    private synchronized void closeIdleIndices() {
+        int idleTimeSec = searchMan.config().getPerformance().getMaxIndexIdleTimeSec();
+        if (idleTimeSec <= 0)
             return;
-        try {
-            removedIndicesMonitor.stop();
-        } catch (Exception e) {
-            logger.warn("Error stopping removed indices monitor", e);
-        } finally {
-            removedIndicesMonitor = null;
+
+        long idleTimeMs = TimeUnit.SECONDS.toMillis(idleTimeSec);
+        long now = System.currentTimeMillis();
+        for (Index index: indices.values()) {
+            try {
+                index.closeIfIdle(idleTimeMs, now);
+            } catch (RuntimeException e) {
+                logger.warn("Error closing idle index {}", index.getId(), e);
+            }
         }
     }
 
