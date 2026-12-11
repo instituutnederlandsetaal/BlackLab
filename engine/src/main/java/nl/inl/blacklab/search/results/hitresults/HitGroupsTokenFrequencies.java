@@ -18,6 +18,8 @@ import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreMode;
 import org.apache.lucene.search.SimpleCollector;
 
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+
 import nl.inl.blacklab.exceptions.BlackLabException;
 import nl.inl.blacklab.forwardindex.AnnotationForwardIndex;
 import nl.inl.blacklab.forwardindex.FieldForwardIndex;
@@ -277,7 +279,7 @@ public class HitGroupsTokenFrequencies {
             try (final BlockTimer c = BlockTimer.create("Top Level")) {
 
                 // Collect all doc ids that match the given filter (or all docs if no filter specified)
-                final Map<LeafReaderContext, List<Integer>> docIds = new HashMap<>();
+                final Map<LeafReaderContext, IntArrayList> docIds = new HashMap<>();
                 try (BlockTimer ignored = c.child("Gathering documents")) {
                     index.searcher().search(combinedFilterQuery == null ? index.getAllRealDocsQuery() : combinedFilterQuery, new SimpleCollector() {
                         private LeafReaderContext context;
@@ -292,7 +294,7 @@ public class HitGroupsTokenFrequencies {
                         public void collect(int segmentDocId) {
                             docIds.compute(context, (k, v) -> {
                                 if (v == null)
-                                    v = new ArrayList<>();
+                                    v = new IntArrayList();
                                 v.add(segmentDocId);
                                 return v;
                             });
@@ -317,7 +319,7 @@ public class HitGroupsTokenFrequencies {
 
                         docIds.entrySet().parallelStream().forEach(entry -> {
                             LeafReaderContext lrc = entry.getKey();
-                            List<Integer> docIdsInSegment = entry.getValue();
+                            IntArrayList docIdsInSegment = entry.getValue();
                             for (int docId: docIdsInSegment) {
                                 if (hitsStats.countedSoFar() >= searchSettings.maxHitsToCount())
                                     break;
@@ -371,7 +373,7 @@ public class HitGroupsTokenFrequencies {
 
                     docIds.entrySet().parallelStream().forEach(entry -> {
                         LeafReaderContext lrc = entry.getKey();
-                        List<Integer> segmentDocIds = entry.getValue();
+                        IntArrayList segmentDocIds = entry.getValue();
 
                         // Create a forward index reader for each hit property, so we can retrieve the token values
                         AnnotationForwardIndex[] forwardIndexes = new FieldForwardIndex[hitProperties.size()];

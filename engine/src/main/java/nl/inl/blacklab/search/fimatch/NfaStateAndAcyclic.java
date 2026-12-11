@@ -9,6 +9,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
 /**
  * An AND-node where none of the clauses cycle back to an earlier node. This can
  * be evaluated more efficiently, by finding matches for each of the clauses,
@@ -37,7 +39,7 @@ public class NfaStateAndAcyclic extends NfaState {
     public boolean findMatchesInternal(ForwardIndexDocument fiDoc, int pos, int direction, Set<Integer> matchEnds) {
         // AND state. Find matches for all alternatives.
         Set<Integer> clausesMatchEnds = null;
-        Set<Integer> matchEndsThisClause = new HashSet<>();
+        Set<Integer> matchEndsThisClause = new IntOpenHashSet();
         for (NfaState clause : clauses) {
             matchEndsThisClause.clear();
             if (!clause.findMatchesInternal(fiDoc, pos, direction, matchEndsThisClause))
@@ -45,7 +47,7 @@ public class NfaStateAndAcyclic extends NfaState {
             if (clausesMatchEnds == null) {
                 // First matches found
                 clausesMatchEnds = matchEndsThisClause;
-                matchEndsThisClause = new HashSet<>();
+                matchEndsThisClause = new IntOpenHashSet();
             } else {
                 // Determine intersection with previous matches
                 clausesMatchEnds.retainAll(matchEndsThisClause);

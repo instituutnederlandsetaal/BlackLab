@@ -15,6 +15,8 @@ import org.apache.lucene.index.LeafReaderContext;
 
 import com.ibm.icu.text.CollationKey;
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
 import nl.inl.blacklab.resultproperty.HitProperty;
 import nl.inl.blacklab.resultproperty.PropContext;
 import nl.inl.blacklab.resultproperty.PropertyValue;
@@ -50,7 +52,7 @@ public abstract class HitsAbstract implements Hits {
 
     @Override
     public int countDocs(long startIndex, long endIndex) {
-        Set<Integer> docs = new HashSet<>();
+        IntOpenHashSet docs = new IntOpenHashSet();
         for (long hitIndex = startIndex; hitIndex < endIndex; hitIndex++) {
             docs.add(doc(hitIndex));
         }

@@ -11,6 +11,7 @@ import org.apache.lucene.index.LeafReaderContext;
 
 import it.unimi.dsi.fastutil.BigList;
 import it.unimi.dsi.fastutil.objects.ObjectBigArrayBigList;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import nl.inl.blacklab.Constants;
 import nl.inl.blacklab.exceptions.InterruptedSearch;
 import nl.inl.blacklab.forwardindex.AnnotationForwardIndex;
@@ -292,22 +293,22 @@ public class Contexts {
             sensitivity = annotation.sensitivity(index.defaultMatchSensitivity()).sensitivity();
 
         Iterable<String[]> contexts = getCollocations(hitResults.getHits().getStatic(), annotation, contextSize);
-        Map<String, Integer> countPerWord = new HashMap<>();
+        Object2IntOpenHashMap<String> countPerWord = new Object2IntOpenHashMap<>();
         for (String[] context: contexts) {
             // Count words
             for (String s: context) {
-                countPerWord.compute(s, (k, v) -> v == null ? 1 : v + 1);
+                countPerWord.addTo(s, 1);
             }
         }
 
         // Get the actual words from the sort positions
-        Map<String, Integer> wordFreq = new HashMap<>();
+        Object2IntOpenHashMap<String> wordFreq = new Object2IntOpenHashMap<>();
         for (Map.Entry<String, Integer> e : countPerWord.entrySet()) {
             int count = e.getValue();
             String word = sensitivity.desensitize(e.getKey());
             // Note that multiple ids may map to the same word (because of sensitivity settings)
             // Here, those groups are merged.
-            wordFreq.compute(word, (k, v) -> v == null ? count : v + count);
+            wordFreq.addTo(word, count);
         }
 
         // Transfer from map to list

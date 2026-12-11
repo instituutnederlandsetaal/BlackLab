@@ -17,6 +17,9 @@ import org.apache.lucene.store.ByteArrayDataInput;
 import org.apache.lucene.store.IndexOutput;
 import org.apache.lucene.util.BytesRef;
 
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+
 import nl.inl.blacklab.analysis.PayloadUtils;
 import nl.inl.blacklab.exceptions.InvalidIndex;
 import nl.inl.blacklab.search.BlackLabIndexImpl;
@@ -77,10 +80,10 @@ class PWPluginRelationInfo implements PWPlugin {
     /**
      * Index of attribute name in attrnames file
      */
-    private final Map<String, Integer> indexFromAttributeName = new HashMap<>();
+    private final Object2IntOpenHashMap<String> indexFromAttributeName = new Object2IntOpenHashMap<>();
 
     /** Offsets of attribute values in attrvalues file */
-    private final Map<String, Long> attrValueOffsets = new HashMap<>();
+    private final Object2LongOpenHashMap<String> attrValueOffsets = new Object2LongOpenHashMap<>();
 
     /** Attributes per relationId, per document (docId -> (relationId -> (attrIndex -> valueOffset))) */
     SortedMap<Integer, SortedMap<Integer, SortedMap<Integer, Long>>> attrPerRelationIdPerDoc;

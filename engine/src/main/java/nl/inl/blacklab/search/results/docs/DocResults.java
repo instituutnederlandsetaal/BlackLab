@@ -28,6 +28,9 @@ import org.apache.lucene.search.join.QueryBitSetProducer;
 import org.apache.lucene.search.join.ToParentBlockJoinQuery;
 import org.apache.lucene.util.Bits;
 
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+
 import nl.inl.blacklab.Constants;
 import nl.inl.blacklab.exceptions.BlackLabException;
 import nl.inl.blacklab.exceptions.InterruptedSearch;
@@ -468,8 +471,8 @@ public class DocResults extends ResultsList<DocResult> implements ResultGroups, 
         ensureResultsRead(-1);
 
         Map<PropertyValue, List<DocResult>> groupLists = new HashMap<>();
-        Map<PropertyValue, Integer> groupSizes = new HashMap<>();
-        Map<PropertyValue, Long> groupTokenSizes = new HashMap<>();
+        Object2IntOpenHashMap<PropertyValue> groupSizes = new Object2IntOpenHashMap<>();
+        Object2LongOpenHashMap<PropertyValue> groupTokenSizes = new Object2LongOpenHashMap<>();
 
         String tokenLengthFieldName = field().name();
         DocPropertyAnnotatedFieldLength fieldLengthProp = new DocPropertyAnnotatedFieldLength(index, tokenLengthFieldName);
@@ -479,10 +482,10 @@ public class DocResults extends ResultsList<DocResult> implements ResultGroups, 
             List<DocResult> group = groupLists.computeIfAbsent(groupId, k -> new ArrayList<>());
             if (maxResultsToStorePerGroup < 0 || group.size() < maxResultsToStorePerGroup)
                 group.add(r);
-            Integer groupSize = groupSizes.get(groupId);
-            Long groupTokenSize = groupTokenSizes.get(groupId);
+            int groupSize = groupSizes.getOrDefault(groupId, 0);
+            long groupTokenSize = groupTokenSizes.getOrDefault(groupId, 0);
             long docLengthTokens = fieldLengthProp.get(r.identity().value()); // already excludes dummy closing token!
-            if (groupSize == null) {
+            if (groupSize == 0) {
                 groupSize = 1;
                 groupTokenSize = docLengthTokens;
             } else {

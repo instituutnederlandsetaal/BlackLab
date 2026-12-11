@@ -3,9 +3,7 @@ package nl.inl.util;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 
 import org.apache.lucene.index.NumericDocValues;
@@ -13,6 +11,9 @@ import org.apache.lucene.index.SortedDocValues;
 import org.apache.lucene.index.SortedSetDocValues;
 import org.apache.lucene.search.DocIdSetIterator;
 import org.apache.lucene.util.BytesRef;
+
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 
 import net.jcip.annotations.NotThreadSafe;
 import nl.inl.blacklab.exceptions.BlackLabException;
@@ -74,14 +75,14 @@ public class DocValuesRandomAccess<DV extends DocIdSetIterator, V> {
     private boolean sourceNexted;
 
     /** the DocValues we've already read */
-    private final Map<Integer, V> cache;
+    private final Int2ObjectMap<V> cache;
 
     protected DocValuesRandomAccess(DV source, Function<DV, V> valueExtractor, V emptyValue) {
         this.source = source;
         this.valueExtractor = valueExtractor;
         this.emptyValue = emptyValue;
         this.sourceNexted = false;
-        this.cache = new HashMap<>();
+        this.cache = new Int2ObjectOpenHashMap<>();
     }
 
     public synchronized V get(int docId) {
@@ -90,7 +91,8 @@ public class DocValuesRandomAccess<DV extends DocIdSetIterator, V> {
             if (sourceNexted && source.docID() >= docId) {
                 // We should have seen this value already.
                 // Produce it from the cache.
-                return cache.getOrDefault(docId, emptyValue);
+                V cached = cache.get(docId);
+                return cached == null ? emptyValue : cached;
             }
             // Advance to the requested id,
             // storing all values we encounter.
