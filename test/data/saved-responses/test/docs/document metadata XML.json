@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<blacklabResponse>
+  <docPid>PBsve430</docPid>
+  <docInfo>
+    <metadata>
+      <entry>
+        <key>editor</key>
+        <value>
+          <value>test</value>
+        </value>
+      </entry>
+      <entry>
+        <key>fromInputFile</key>
+        <value>
+          <value>/test-data/input/PBsve430.xml</value>
+        </value>
+      </entry>
+      <entry>
+        <key>pid</key>
+        <value>
+          <value>PBsve430</value>
+        </value>
+      </entry>
+      <entry>
+        <key>title</key>
+        <value>
+          <value>service encounter about visa application for family members</value>
+        </value>
+      </entry>
+    </metadata>
+    <tokenCounts>
+      <tokenCount>
+        <fieldName>contents</fieldName>
+        <tokens>334</tokens>
+      </tokenCount>
+    </tokenCounts>
+    <entry><key>mayView</key><value>true</value></entry>
+  </docInfo>
+</blacklabResponse>

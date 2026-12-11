@@ -9,6 +9,7 @@ expectUrlUnchanged('test', 'info', 'input formats', '/input-formats');
 
 // Corpus info
 expectCorpusUrlUnchanged('test', 'info', 'corpus', '/');
+expectCorpusUrlUnchanged('test', 'info', 'corpus XML', '/?prettyprint=true', 'application/xml');
 expectCorpusUrlUnchanged('test', 'info', 'corpus status', '/status');
 
 // Relations
