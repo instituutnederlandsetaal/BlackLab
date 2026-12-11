@@ -22,6 +22,13 @@ function expectDocsUnchanged(corpusName, testName, params, filter) {
     if (typeof filter === 'string')
         params.filter = filter;
 
+    // Override Accept header if specified in params, otherwise default to application/json
+    let accept = 'application/json';
+    if ('Accept' in params) {
+        accept = params.Accept;
+        delete params.Accept;
+    }
+
     describe(`${corpusName}/docs/${testName}`, () => {
         it('response should match previous', done => {
             request.execute(constants.SERVER_URL)
@@ -34,7 +41,7 @@ function expectDocsUnchanged(corpusName, testName, params, filter) {
                 //usecache: "no", // causes the search to be executed multiple times (hits, count, etc.)
                 ...params
             })
-            .set('Accept', 'application/json')
+            .set('Accept', accept)
             .end((err, res) => {
                 expect(err).to.be.null;
                 expect(res).to.have.status(200);
@@ -61,8 +68,8 @@ expectDocsUnchanged(corpus, 'filter only', { filter: 'pid:PBsve435' });
 expectDocsUnchanged(corpus, 'pattern and filter', '"the"', 'pid:PBsve435');
 
 // Doc metadata, contents
-expectCorpusUrlUnchanged(corpus, 'docs', 'document metadata',
-        '/docs/PBsve430');
+expectCorpusUrlUnchanged(corpus, 'docs', 'document metadata', '/docs/PBsve430');
+expectCorpusUrlUnchanged(corpus, 'docs', 'document metadata XML', '/docs/PBsve430?prettyprint=true', 'application/xml');
 expectCorpusUrlUnchanged(corpus, 'docs', 'document contents',
         '/docs/PBsve430/contents?patt=%22the%22', 'application/xml');
 // Parallel: fetch version; empty response if version missing
