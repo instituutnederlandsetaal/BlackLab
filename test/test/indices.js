@@ -263,7 +263,7 @@ if (process.env.SKIP_INDEXING_TESTS !== 'true') { // not all targets implement t
             addDefaultHeaders(corpusInputFormatReq);
             const corpusInputFormatRes = await corpusInputFormatReq.send();
             assert.isTrue(corpusInputFormatRes.ok, 'Error getting corpus input format');
-            assert.include(corpusInputFormatRes.body.configFile, 'documentPath');
+            assert.equal(corpusInputFormatRes.body.configFile, fs.readFileSync(INPUT_FORMAT_PATH, READ_FILE_OPTS));
 
             const corpusInputFormatXsltReq = httpRequest.execute(constants.SERVER_URL)
                 .get('/corpora/' + constants.BLACKLAB_USER + ":" + indexName + '/input-format/xslt')

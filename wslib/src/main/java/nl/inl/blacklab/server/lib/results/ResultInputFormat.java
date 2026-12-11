@@ -1,11 +1,5 @@
 package nl.inl.blacklab.server.lib.results;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-
-import org.apache.commons.io.IOUtils;
-
-import nl.inl.blacklab.exceptions.InvalidInputFormatConfig;
 import nl.inl.blacklab.index.DocumentFormats;
 import nl.inl.blacklab.index.InputFormatInfo;
 import nl.inl.blacklab.indexers.config.ConfigInputFormat;
@@ -43,11 +37,6 @@ public class ResultInputFormat {
     }
 
     public String getFileContents() {
-        // Read the format file
-        try (BufferedReader reader = config.getFormatFile()) {
-            return IOUtils.toString(reader);
-        } catch (IOException e1) {
-            throw new InvalidInputFormatConfig(e1);
-        }
+        return config.getOriginalFileContents();
     }
 }
