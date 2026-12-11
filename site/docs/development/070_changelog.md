@@ -24,7 +24,6 @@
 - report XPath parse errors when .blf.yaml is loaded (instead of crashing later)
 - fix value key in .blf.yaml file not working correctly for non-XML formats.
 - fix XPath joining for XSLT generation failing on certain expressions.
-- 
 
 ### Changed
 

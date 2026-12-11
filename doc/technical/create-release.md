@@ -35,6 +35,9 @@ scripts/set-version.sh "$BL_RELEASE_VERSION" # set Maven project version
 # Create tag
 git tag -a "v$BL_RELEASE_VERSION"
 
+# Build it so we have the artifacts to upload for the GitHub release
+mvn clean package
+
 # Set branch to next SNAPSHOT version
 scripts/set-version.sh "$BL_SNAPSHOT_VERSION"
 
