@@ -4,14 +4,16 @@
 
 ### Changed
 
-- Upgraded to Java 21.
-- Upgraded to Lucene 10.
+- Upgraded to Lucene 10 snd Java 21.
+- API v4 responses include a WARNING_DEPRECATED_API key.
 
 ## Changes in v5.1.0
 
 ### New
 
 - server and corpus info pages now accept new `sensitivity` parameter to specify the sensitivity for annotation values (e.g. `sensitive`, `insensitive`, `case_insensitive` or `diacritics_insensitive`).
+- add CI tests for XML responses used by blacklab-frontend.
+- add BLS endpoints to expose a corpus' input format config and generated XSLT
 
 ### Fixed
 
@@ -20,6 +22,9 @@
 - properly log to Docker logs
 - report and skip invalid metadata fragments while indexing (instead of crashing)
 - report XPath parse errors when .blf.yaml is loaded (instead of crashing later)
+- fix value key in .blf.yaml file not working correctly for non-XML formats.
+- fix XPath joining for XSLT generation failing on certain expressions.
+- 
 
 ### Changed
 
@@ -28,6 +33,10 @@
 - improve authentication documentation.
 - improve various error messages.
 - improve feedback when indexing a file fails (IndexTool/BLS).
+
+### Performance
+
+- replace hot-code Collections implementations with Fastutil.
 
 ## Changes in v5.0.1
 
