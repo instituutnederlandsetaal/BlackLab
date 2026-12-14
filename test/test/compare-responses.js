@@ -15,6 +15,7 @@ function sanitizeBlsXmlResponse(response) {
     // This enables us to compare responses from tests.
     return response.replace(/<blacklabBuildTime>.*?<\/blacklabBuildTime>/g, '<blacklabBuildTime>VALUE_REMOVED</blacklabBuildTime>')
             .replace(/<blacklabScmRevision>.*?<\/blacklabScmRevision>/g, '<blacklabScmRevision>VALUE_REMOVED</blacklabScmRevision>')
+            .replace(/<blacklabVersion>.*?<\/blacklabVersion>/g, '<blacklabVersion>VALUE_REMOVED</blacklabVersion>')
             .replace(/<timeModified>.*?<\/timeModified>/g, '<timeModified>VALUE_REMOVED</timeModified>')
             .replace(/<timeCreated>.*?<\/timeCreated>/g, '<timeCreated>VALUE_REMOVED</timeCreated>')
             .replace(/<searchTime>.*?<\/searchTime>/g, '<searchTime>VALUE_REMOVED</searchTime>')
