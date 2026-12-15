@@ -53,6 +53,8 @@ class IndexerImpl implements DocWriter, Indexer {
      */
     private IndexListener listener = null;
 
+    private final Object listenerLock = new Object();
+
     /**
      * Have we reported our creation and the start of indexing to the listener yet?
      */
@@ -104,7 +106,9 @@ class IndexerImpl implements DocWriter, Indexer {
     private boolean hasRollback = false;
 
     /** Was this Indexer closed? */
-    private boolean closed = false;
+    private volatile boolean closed = false;
+
+    private volatile boolean closing = false;
 
     /** To ensure certain warnings are only issued once */
     WarnOnce warnOnce = new WarnOnce(logger);
@@ -223,22 +227,26 @@ class IndexerImpl implements DocWriter, Indexer {
     }
 
     @Override
-    public synchronized void setListener(IndexListener listener) {
-        this.listener = listener;
-        listener(); // report creation and start of indexing, if it hadn't been reported yet
+    public void setListener(IndexListener listener) {
+        synchronized (listenerLock) {
+            this.listener = listener;
+            listener(); // report creation and start of indexing, if it hadn't been reported yet
+        }
     }
 
     @Override
-    public synchronized IndexListener listener() {
-        if (listener == null) {
-            listener = new IndexListenerReportConsole();
+    public IndexListener listener() {
+        synchronized (listenerLock) {
+            if (listener == null) {
+                listener = new IndexListenerReportConsole();
+            }
+            if (!createAndIndexStartReported) {
+                createAndIndexStartReported = true;
+                listener.indexerCreated(this);
+                listener.indexStart();
+            }
+            return listener;
         }
-        if (!createAndIndexStartReported) {
-            createAndIndexStartReported = true;
-            listener.indexerCreated(this);
-            listener.indexStart();
-        }
-        return listener;
     }
 
     /**
@@ -267,28 +275,32 @@ class IndexerImpl implements DocWriter, Indexer {
     // FIXME this should call close() on running FileProcessors
     @Override
     public synchronized void close() {
+        closing = true;
+        try {
+            // Signal to the listener that we're done indexing and closing the index (which might take a
+            // while)
+            listener().indexEnd();
+            listener().closeStart();
 
-        // Signal to the listener that we're done indexing and closing the index (which might take a
-        // while)
-        listener().indexEnd();
-        listener().closeStart();
+            if (!hasRollback) {
+                indexWriter.metadata().addToTokenCount(listener().getTokensProcessed());
+                indexWriter.metadata().save();
+            }
+            indexWriter.close();
 
-        if (!hasRollback) {
-            indexWriter.metadata().addToTokenCount(listener().getTokensProcessed());
-            indexWriter.metadata().save();
+            // Signal that we're completely done now
+            listener().closeEnd();
+            listener().indexerClosed();
+
+            closed = true;
+        } finally {
+            closing = false;
         }
-        indexWriter.close();
-
-        // Signal that we're completely done now
-        listener().closeEnd();
-        listener().indexerClosed();
-
-        closed = true;
     }
 
     @Override
     public boolean isOpen() {
-        return !closed && indexWriter.isOpen();
+        return !closed && (indexWriter.isOpen() || closing);
     }
 
     /**
