@@ -498,6 +498,10 @@ performance:
     # (default: -1, automatic)
     maxThreadsPerSearch: 3
 
+    # How long to keep an unused index open, in seconds (0 to disable cleanup).
+    # (default: 3600, one hour)
+    maxIndexIdleTimeSec: 3600
+
     # Abhort a count if the client hasn't asked about it for 30s
     # (lower values are easier on the server, but might abort a count too soon)
     abandonedCountAbortTimeSec: 30

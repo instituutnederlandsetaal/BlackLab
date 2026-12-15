@@ -154,6 +154,12 @@ public class SimpleFastPerRequestCache implements SearchCache {
     }
 
     @Override
+    public boolean hasRunningSearchForIndex(BlackLabIndex index) {
+        return runningJobs.entrySet().stream()
+                .anyMatch(entry -> !entry.getValue().isDone() && entry.getKey().index() == index);
+    }
+
+    @Override
     public void clear(boolean cancelRunning) {
         searchCache.synchronous().invalidateAll();
     }
