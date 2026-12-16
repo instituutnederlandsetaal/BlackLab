@@ -577,7 +577,8 @@ public class WebserviceOperations {
         long maxTokenCount = BlackLab.config().getIndexing().getUserIndexMaxTokenCount();
         if (indexMetadata.countPerField().values().stream().anyMatch(count -> count.getTokens() > maxTokenCount)) {
             throw new NotAuthorized("Sorry, this index is already larger than the maximum of " + maxTokenCount
-                    + " tokens allowed in a user index. Cannot add any more data to it.");
+                    + " tokens (indexing.userIndexMaxTokenCount) allowed in a user index. Cannot add any more data to "
+                    + "it. See https://blacklab.ivdnt.org/server/user-corpora.html");
         }
 
         Indexer indexer = index.createIndexer();

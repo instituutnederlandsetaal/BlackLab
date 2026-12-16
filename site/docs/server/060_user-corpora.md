@@ -18,6 +18,19 @@ To remove a private corpus, send a `DELETE` request to `/blacklab-server/INDEX_N
 
 See [Manage user corpora API endpoints](/server/rest-api/corpus-management/) for details.
 
+### Configuration
+
+To configure user corpora limits, use the `indexing` section in `blacklab-server.yaml`:
+
+```yaml
+indexing:
+    # Number of corpora allowed per user
+    maxNumberOfIndicesPerUser: 10
+
+    # Number of tokens allowed in a user corpus (default 100M)
+    userIndexMaxTokenCount: 100000000
+```
+
 ## Manage user input formats
 
 To add an input format, upload a `.yaml` or `.json` configuration file to the `/blacklab-server/input-formats/` URL with parameter name `data`. The file name will become the format name. User formats will be prefixed with the `userId` and a colon, so if your userId is `myUserId` and you upload a file `myFormatName.blf.yaml`, a new format `myUserId:myFormatName` will be created. Only you will see it in the formats list, but in theory, everyone can use it (this is different from corpora, which are private).

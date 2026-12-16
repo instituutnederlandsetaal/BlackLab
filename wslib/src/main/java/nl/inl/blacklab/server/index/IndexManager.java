@@ -280,7 +280,8 @@ public class IndexManager {
         if (!canCreateIndex(user))
             throw new BadRequest("CANNOT_CREATE_INDEX ",
                     "Could not create index. You already have the maximum of "
-                            + maxNumberOfIndices + " indices.");
+                            + maxNumberOfIndices + " indices (indexing.maxNumberOfIndicesPerUser). " +
+                            "See https://blacklab.ivdnt.org/server/user-corpora.html");
 
 
         File userDir = getUserCollectionDir(indexOwner);
