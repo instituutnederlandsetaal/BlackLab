@@ -483,8 +483,13 @@ public class ConfigInputFormat {
         if (!indexFieldAs.isEmpty())
             messages.warning("'indexFieldAs' mapping is deprecated; use forEach with nameProcess (action 'map') instead (see https://blacklab.ivdnt.org/guide/index-your-data/processing-values.html)");
 
+        /*
+        PROBLEM: we cannot pre-validate XPaths as any variables need to be declared, or parsing will fail,
+                 but we don't know what variables will be declared in the actual input file.
         if (fileType == FileType.XML)
             validateInputFormatXPaths();
+
+        */
     }
 
     public String getName() {
