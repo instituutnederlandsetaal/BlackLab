@@ -6,6 +6,7 @@ import java.util.Map;
 import org.apache.lucene.search.Query;
 
 import nl.inl.blacklab.exceptions.FeatureNotPresentInCorpus;
+import nl.inl.blacklab.exceptions.InvalidQuery;
 import nl.inl.blacklab.plugins.HitGroupScorerType;
 import nl.inl.blacklab.resultproperty.HitProperty;
 import nl.inl.blacklab.resultproperty.PropertyValue;
@@ -144,9 +145,9 @@ public abstract class HitGroupCollocationScorer implements HitGroupScorer {
                 (collocate instanceof PropertyValueMultiple && collocate.valuesList().stream()
                         .allMatch(v -> v instanceof PropertyValueContextWords));
         if (!isContextBased)
-            throw new UnsupportedOperationException("Group identity is not context-based");
-        if (!collocate.valuesList().stream().allMatch(v -> ((PropertyValueContextWords)v).terms().size() == 1))
-            throw new UnsupportedOperationException("Only single-term collocates are supported for now");
+            throw new InvalidQuery("Group identity is not context-based");
+//        if (!collocate.valuesList().stream().allMatch(v -> ((PropertyValueContextWords)v).terms().size() == 1))
+//            throw new InvalidQuery("Only single-term collocates are supported for now");
 
         CompleteQuery cq = new CompleteQuery(null, filter);
         cq = hitProperty.refine(null, cq, collocate).orElseThrow();
@@ -267,7 +268,7 @@ public abstract class HitGroupCollocationScorer implements HitGroupScorer {
                 if (t.stringValue.equals(v) || v.equals(t.name().toLowerCase()))
                     return t;
             }
-            throw new IllegalArgumentException("Unrecognized value for collocation type: " + v);
+            throw new InvalidQuery("Unrecognized value for collocation type: " + v);
         }
     }
 }
