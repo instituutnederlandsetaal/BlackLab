@@ -41,8 +41,8 @@ public class IndexSourceTypeFileInArchive extends IndexSourceType {
                 fileInsideArchive = archiveFile.getName() + File.separator + fileInsideArchive;
                 archiveFile = archiveFile.getParentFile();
             }
-            if (archiveFile.isDirectory())
-                throw new IllegalArgumentException("No archive file found in path: " + path);
+            if (archiveFile == null || archiveFile.isDirectory())
+                throw new IllegalArgumentException("No archive file found in path: " + path + " (found directory: " + archiveFile + ", fileInsideArchive: " + fileInsideArchive + ")");
         }
 
         @Override
