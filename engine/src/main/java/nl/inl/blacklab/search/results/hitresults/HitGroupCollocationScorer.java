@@ -268,7 +268,7 @@ public abstract class HitGroupCollocationScorer implements HitGroupScorer {
                 if (t.stringValue.equals(v) || v.equals(t.name().toLowerCase()))
                     return t;
             }
-            throw new InvalidQuery("Unrecognized value for collocation type: " + v);
+            throw new IllegalArgumentException("Unrecognized value for collocation type: " + v);
         }
     }
 }
