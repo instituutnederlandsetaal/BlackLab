@@ -2,7 +2,6 @@ package nl.inl.blacklab.index;
 
 import java.io.File;
 
-import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 import nl.inl.util.TimeUtil;
 
 /**
@@ -134,10 +133,10 @@ public class IndexListenerReportConsole extends IndexListener {
         System.out.println("An error occurred during indexing!");
         String error = "error: " + getIndexingErrorMessage(e, path);
         System.out.println(error);
-        if (!(e instanceof ErrorIndexingFile)) {
+        //if (!(e instanceof ErrorIndexingFile)) {
             // Print stack trace for unexpected errors
             e.printStackTrace();
-        }
+        //}
         return super.errorOccurred(e, path, f);
     }
 
