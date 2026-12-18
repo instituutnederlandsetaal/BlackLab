@@ -9,7 +9,10 @@ import nl.inl.util.DownloadCache;
 public class BLConfigIndexing {
     static final Logger logger = LogManager.getLogger(BLConfigIndexing.class);
 
-    int numberOfThreads = 2;
+    int numberOfThreads = 6;
+
+    /** Maximum combined size of input files being indexed concurrently, in MiB. null means automatic. */
+    private Integer maxSumInputFileSizeMb = null;
 
     int maxNumberOfIndicesPerUser = 10;
 
@@ -125,6 +128,28 @@ public class BLConfigIndexing {
     @SuppressWarnings("unused")
     public void setNumberOfThreads(int numberOfThreads) {
         this.numberOfThreads = numberOfThreads;
+    }
+
+    public int getMaxSumInputFileSizeMb() {
+        if (maxSumInputFileSizeMb != null)
+            return maxSumInputFileSizeMb;
+
+        // Determine a safe maximum for maxSumInputFileSizeMb
+        long heapMb = Runtime.getRuntime().maxMemory() / 1024 / 1024;
+        // Always leave some headroom for other things (Lucene, etc.) so we don't run out of memory
+        final int HEAP_OVERHEAD_MB = 2048;
+        // File to memory size factor for indexing
+        // (i.e. 1 MiB of input file size should not use more than ~20 MiB of heap memory)
+        final int INPUT_FILE_SIZE_MEMORY_MULTIPLIER = 20;
+        long automaticLimit = Math.max(0, heapMb - HEAP_OVERHEAD_MB) / INPUT_FILE_SIZE_MEMORY_MULTIPLIER;
+        return (int)Math.min(Integer.MAX_VALUE, automaticLimit);
+    }
+
+    @SuppressWarnings("unused")
+    public void setMaxSumInputFileSizeMb(Integer maxSumInputFileSizeMb) {
+        if (maxSumInputFileSizeMb != null && maxSumInputFileSizeMb < 0)
+            throw new IllegalArgumentException("maxSumInputFileSizeMb must be >= 0");
+        this.maxSumInputFileSizeMb = maxSumInputFileSizeMb;
     }
 
     public int getMaxNumberOfIndicesPerUser() {

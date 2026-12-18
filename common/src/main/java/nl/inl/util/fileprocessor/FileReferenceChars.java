@@ -31,6 +31,11 @@ public class FileReferenceChars implements FileReference {
     }
 
     @Override
+    public long getSize() {
+        return (long)contents.length * Character.BYTES;
+    }
+
+    @Override
     public FileReference withCreateReader() {
         return this;
     }

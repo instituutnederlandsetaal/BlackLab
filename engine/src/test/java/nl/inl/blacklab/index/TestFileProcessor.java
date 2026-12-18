@@ -2,10 +2,12 @@ package nl.inl.blacklab.index;
 
 import java.io.File;
 import java.net.URISyntaxException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.commons.io.FilenameUtils;
 import org.junit.Assert;
@@ -221,6 +223,43 @@ public class TestFileProcessor {
         public boolean errorOccurred(Throwable e, String path, File f) {
             this.caughtException = e;
             return false;
+        }
+    }
+
+    @Test
+    public void waitsForInputFileSizeCapacityWithoutSkipping() throws Exception {
+        File first = Files.createTempFile("bl-file-one-", ".txt").toFile();
+        File second = Files.createTempFile("bl-file-two-", ".txt").toFile();
+        try {
+            Files.write(first.toPath(), new byte[600 * 1024]);
+            Files.write(second.toPath(), new byte[600 * 1024]);
+
+            AtomicInteger filesReceived = new AtomicInteger();
+            AtomicInteger concurrentlyProcessing = new AtomicInteger();
+            AtomicInteger maxConcurrentlyProcessing = new AtomicInteger();
+            FileHandler handler = new FileHandler() {
+                @Override
+                public void file(FileReference file) throws Exception {
+                    int current = concurrentlyProcessing.incrementAndGet();
+                    maxConcurrentlyProcessing.updateAndGet(old -> Math.max(old, current));
+                    filesReceived.incrementAndGet();
+                    Thread.sleep(100);
+                    concurrentlyProcessing.decrementAndGet();
+                }
+            };
+
+            FileIterator.FileIteratorSettings settings =
+                    new FileIterator.FileIteratorSettings(false, false, "*");
+            try (FileProcessor proc = new FileProcessor(handler, null, 2, settings, 1)) {
+                proc.processFileOrDirectory(first);
+                proc.processFileOrDirectory(second);
+            }
+
+            Assert.assertEquals(2, filesReceived.get());
+            Assert.assertEquals(1, maxConcurrentlyProcessing.get());
+        } finally {
+            Files.deleteIfExists(first.toPath());
+            Files.deleteIfExists(second.toPath());
         }
     }
 

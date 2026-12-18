@@ -53,6 +53,11 @@ public interface FileReference {
         public String toString() {
             return "DUMMY-FILE-REF";
         }
+
+        @Override
+        public long getSize() {
+            return 0L;
+        }
     };
 
     /** When we have a choice, should we prefer a byte array (true) or a char array (false)?
@@ -60,6 +65,9 @@ public interface FileReference {
      *  when processing the file multiple times)
      */
     boolean PREFER_BYTE_ARRAY = true;
+
+    /** Value used for size if we don't know, to avoid processing too many files simultaneously */
+    long SOME_LARGE_FILE_SIZE = 100_000_000L;
 
     static FileReference fromBytes(String path, byte[] contents, File assocFile) {
         return new FileReferenceBytes(path, contents, assocFile);
@@ -163,6 +171,16 @@ public interface FileReference {
      */
     default BufferedReader getSinglePassReader() {
         return new BufferedReader(new InputStreamReader(getSinglePassInputStream()));
+    }
+
+    /**
+     * Approximate size of the input file in bytes, or -1 if it is unknown.
+     */
+    default long getSize() {
+        File file = getFile();
+        if (file != null)
+            return file.length();
+        return SOME_LARGE_FILE_SIZE; // Unknown size, return a large number to avoid processing too many files simultaneously
     }
 
     /**

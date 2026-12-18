@@ -52,6 +52,9 @@ function sanitizeBlsResponse(response) {
                 minFreeMemForSearchMegs: true,
                 targetFreeMemMegs: true
             },
+            indexing: {
+                maxSumInputFileSizeMb: true,
+            },
             performance: {
                 maxConcurrentSearches: true,
                 maxThreadsPerSearch: true

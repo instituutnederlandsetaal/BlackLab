@@ -19,6 +19,7 @@ import nl.inl.blacklab.exceptions.InvalidInputFormatConfig;
 import nl.inl.blacklab.exceptions.MaxDocsReached;
 import nl.inl.blacklab.indexers.config.WarnOnce;
 import nl.inl.blacklab.plugins.FileConverter;
+import nl.inl.blacklab.search.BlackLab;
 import nl.inl.blacklab.search.BlackLabIndexWriter;
 import nl.inl.blacklab.search.indexmetadata.AnnotatedFieldImpl;
 import nl.inl.blacklab.search.indexmetadata.AnnotatedFieldNameUtil;
@@ -331,7 +332,8 @@ class IndexerImpl implements DocWriter, Indexer {
     public FileProcessor createFileProcessor(FileHandler handler, String fileNameGlob) {
         FileIterator.FileIteratorSettings settings = new FileIterator.FileIteratorSettings(defaultRecurseSubdirs,
                 processArchivesAsDirectories, fileNameGlob);
-        return new FileProcessor(handler, listener(), numberOfThreadsToUse, settings);
+        int maxSumInputFileSizeMb = BlackLab.config().getIndexing().getMaxSumInputFileSizeMb();
+        return new FileProcessor(handler, listener(), numberOfThreadsToUse, settings, maxSumInputFileSizeMb);
     }
 
     @Override

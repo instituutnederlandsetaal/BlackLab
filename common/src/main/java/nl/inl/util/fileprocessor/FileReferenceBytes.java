@@ -38,6 +38,11 @@ public class FileReferenceBytes implements FileReference {
     }
 
     @Override
+    public long getSize() {
+        return contents.length;
+    }
+
+    @Override
     public FileReference withCreateReader() {
         return this;
     }

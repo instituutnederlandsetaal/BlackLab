@@ -42,6 +42,11 @@ public class FileReferenceFile implements FileReference {
     }
 
     @Override
+    public long getSize() {
+        return file.length();
+    }
+
+    @Override
     public FileReference withCreateReader() {
         return this;
     }

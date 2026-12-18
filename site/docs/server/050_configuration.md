@@ -321,7 +321,8 @@ indexing:
     # Default number of threads to use for indexing operations
     # (more threads is faster, but uses more memory)
     # (default: 2)
-    numberOfThreads: 2
+    numberOfThreads: 6
+    maxSumInputFileSizeMb: 2662
 
     # Max. number of corpora per user
     # (only relevant if you've configured private corpora and authentication)
