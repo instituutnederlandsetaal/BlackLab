@@ -102,6 +102,16 @@ public class FileProcessor implements AutoCloseable {
     /** Number of simultaneous indexing threads */
     private final int numberOfThreadsToUse;
 
+    /** Maximum combined size of input files being processed, in bytes. 0 means unlimited. */
+    private final long maxSumInputFileSizeBytes;
+
+    /** Combined size of input files currently being processed. */
+    private long sumInputFileSizeBytes = 0;
+
+    private final Object inputFileSizeLock = new Object();
+
+    private final ThreadLocal<Long> activeFileSize = new ThreadLocal<>();
+
     /** Settings for finding files: recursive, process archives and glob pattern. */
     private final FileIterator.FileIteratorSettings settings;
 
@@ -149,10 +159,17 @@ public class FileProcessor implements AutoCloseable {
     private volatile boolean aborted = false;
 
     public FileProcessor(FileHandler fileHandler, ErrorHandler errorHandler, final int numberOfThreadsToUse, FileIterator.FileIteratorSettings settings) {
+        this(fileHandler, errorHandler, numberOfThreadsToUse, settings, 0);
+    }
+
+    public FileProcessor(FileHandler fileHandler, ErrorHandler errorHandler, final int numberOfThreadsToUse,
+            FileIterator.FileIteratorSettings settings, int maxSumInputFileSizeMb) {
         this.settings = settings;
         this.fileHandler = fileHandler;
         this.errorHandler = errorHandler == null ? new SimpleErrorHandler(false) : errorHandler;
         this.numberOfThreadsToUse = numberOfThreadsToUse;
+        this.maxSumInputFileSizeBytes = maxSumInputFileSizeMb <= 0
+                ? 0 : (long)maxSumInputFileSizeMb * 1024 * 1024;
 
         // We always use an ExecutorService to call our handlers to simplify our code
         // When not using threads, the service is just a fancy wrapper around doing task.run() directly inside the calling thread.
@@ -246,6 +263,8 @@ public class FileProcessor implements AutoCloseable {
                         fileHandler.file(file);
                     } catch (Exception e) {
                         reportAndAbort(e, file.getPath(), file.getAssociatedFile());
+                    } finally {
+                        releaseInputFileSize();
                     }
                 }
             } finally {
@@ -264,27 +283,70 @@ public class FileProcessor implements AutoCloseable {
      * @return the next file, or null if there are no more files
      */
     private FileReference nextFile() {
-        synchronized (toProcess) {
-            while (!aborted && !toProcess.isEmpty()) {
-                FileIterator it = toProcess.get(0);
-                if (it.hasNext()) {
-                    FileReference next = it.next();
-                    if (next != FileReference.DUMMY) {
-                        // FileIterator may return DUMMY to skip a file
-                        // (this can make plugin implementation a little easier)
-                        return next;
-                    }
-                } else {
-                    toProcess.remove(0);
-                    try {
-                        it.close();
-                    } catch (Exception e) {
-                        reportAndAbort(e, null, null);
+        while (!aborted) {
+            FileReference next = null;
+            synchronized (toProcess) {
+                while (!aborted && !toProcess.isEmpty()) {
+                    FileIterator it = toProcess.get(0);
+                    if (it.hasNext()) {
+                        next = it.next();
+                        if (next == FileReference.DUMMY) {
+                            continue;
+                        }
+                        break;
+                    } else {
+                        toProcess.remove(0);
+                        try {
+                            it.close();
+                        } catch (Exception e) {
+                            reportAndAbort(e, null, null);
+                        }
                     }
                 }
             }
+            if (next == null)
+                return null;
+
+            // Wait outside toProcess so close() and iterator state can still make progress.
+            acquireInputFileSize(next);
+            if (aborted)
+                return null;
+            if (activeFileSize.get() != null)
+                return next;
         }
         return null;
+    }
+
+    private void acquireInputFileSize(FileReference file) {
+        long size = Math.max(0, file.getSize());
+        synchronized (inputFileSizeLock) {
+            while (!aborted && maxSumInputFileSizeBytes > 0
+                    && sumInputFileSizeBytes > 0
+                    && size > maxSumInputFileSizeBytes - sumInputFileSizeBytes) {
+                try {
+                    inputFileSizeLock.wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    aborted = true;
+                    return;
+                }
+            }
+            if (aborted)
+                return;
+            sumInputFileSizeBytes += size;
+            activeFileSize.set(size);
+        }
+    }
+
+    private void releaseInputFileSize() {
+        Long size = activeFileSize.get();
+        if (size == null)
+            return;
+        synchronized (inputFileSizeLock) {
+            sumInputFileSizeBytes = Math.max(0, sumInputFileSizeBytes - size);
+            activeFileSize.remove();
+            inputFileSizeLock.notifyAll();
+        }
     }
 
     /**
