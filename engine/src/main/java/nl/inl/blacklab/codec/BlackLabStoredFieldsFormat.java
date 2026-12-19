@@ -31,8 +31,9 @@ public abstract class BlackLabStoredFieldsFormat extends StoredFieldsFormat {
      * Default uncompressed block size (in characters) for the values files.
      * With 8K blocks, compressed blocks should be around 2K, which gives a
      * decent chance that only a single disk block / memory page is needed.
+     * [TESTING 64K for improved indexing speed]
      */
-    public static final int DEFAULT_BLOCK_SIZE_CHARS = 8 * 1024;
+    public static final int DEFAULT_BLOCK_SIZE_CHARS = 64 * 1024; //8 * 1024;
 
     @Override
     public abstract BlackLabStoredFieldsReader fieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)

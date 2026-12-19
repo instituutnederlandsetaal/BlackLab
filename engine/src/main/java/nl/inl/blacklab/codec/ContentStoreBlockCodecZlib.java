@@ -8,7 +8,7 @@ import java.util.zip.Inflater;
 
 import nl.inl.util.SimpleResourcePool;
 
-/** A codec for blocks in the content store that performs no compression but just stores UTF-8 data as-is. */
+/** A codec for blocks in the content store that performs zlib compression. */
 public class ContentStoreBlockCodecZlib implements ContentStoreBlockCodec {
 
     /** Our singleton instance. */
@@ -118,7 +118,7 @@ public class ContentStoreBlockCodecZlib implements ContentStoreBlockCodec {
     public Encoder createEncoder() {
         return new Encoder() {
 
-            final Deflater deflater = new Deflater();
+            final Deflater deflater = new Deflater(Deflater.BEST_SPEED);
 
             byte[] zipbuf = new byte[STARTING_ENCODE_BUFFER_SIZE];
 
