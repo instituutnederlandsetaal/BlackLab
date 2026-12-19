@@ -131,6 +131,13 @@ public abstract class BlackLabPostingsReader extends FieldsProducer {
         if (relationInfo != null)
             relationInfo.close();
         forwardIndex.close();
+        synchronized (termsPerField) {
+            for (BLTerms terms : termsPerField.values()) {
+                if (terms != null)
+                    terms.close();
+            }
+            termsPerField.clear();
+        }
         delegateFieldsProducer.close();
     }
 
