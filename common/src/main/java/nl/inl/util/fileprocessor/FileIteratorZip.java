@@ -4,9 +4,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.NoSuchElementException;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
+import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
+import org.apache.commons.compress.archivers.zip.ZipFile;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
 
@@ -119,7 +120,7 @@ public class FileIteratorZip extends FileIteratorAbstract {
         InputStream is = zipInputStream;
         try {
             if (single)
-                is = zipFile.getInputStream(lookahead);
+                is = zipFile.getInputStream((ZipArchiveEntry) lookahead);
             try {
                 // We have to convert the InputStream to a byte[], because we will
                 // pass it to the handler asynchronously, and we can't guarantee that

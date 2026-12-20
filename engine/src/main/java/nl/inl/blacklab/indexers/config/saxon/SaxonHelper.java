@@ -89,11 +89,16 @@ public class SaxonHelper {
             }
             String restOfUri = uri.substring(scheme.length() + 1);
             FileIterator fileIt = indexSourceType.get().get(restOfUri, PluginParams.NONE).filesToIndex();
-            FileReference file = fileIt.next();
-            if (file == FileReference.DUMMY)
-                throw new IllegalArgumentException("doc() URI resolves to FileReference.DUMMY: " + uri);
-            if (fileIt.hasNext()) // must match single file
-                throw new IllegalArgumentException("doc() URI matches multiple files: " + uri);
+            FileReference file;
+            try {
+                file = fileIt.next();
+                if (file == FileReference.DUMMY)
+                    throw new IllegalArgumentException("doc() URI resolves to FileReference.DUMMY: " + uri);
+                if (fileIt.hasNext()) // must match single file
+                    throw new IllegalArgumentException("doc() URI matches multiple files: " + uri);
+            } finally {
+                fileIt.close(); // e.g. releases the zip file handle
+            }
             // Read the file and return its contents as a StreamSource
             try (BufferedReader r = file.getSinglePassReader()) {
                 return IOUtils.toString(r);
