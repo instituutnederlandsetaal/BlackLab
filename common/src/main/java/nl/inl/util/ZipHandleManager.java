@@ -2,7 +2,8 @@ package nl.inl.util;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.zip.ZipFile;
+
+import org.apache.commons.compress.archivers.zip.ZipFile;
 
 import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 
@@ -12,6 +13,14 @@ import nl.inl.blacklab.exceptions.ErrorIndexingFile;
  * Openings large zip files takes time, so it's more efficient to keep zip files
  * open for a while in case we'll access the same zip file again. Of course, we
  * should eventually close them to free up resources as well.
+ * <p>
+ * Uses Commons Compress' ZipFile rather than java.util.zip.ZipFile: the latter
+ * synchronizes entry lookups and reads on the ZipFile (and on the underlying
+ * file, which is shared between instances), so multiple threads reading from the
+ * same zip file would block each other. Commons Compress' ZipFile does lock-free
+ * entry lookups and reads entry data using positional reads, so a shared handle
+ * can be used by multiple threads concurrently (as long as each thread uses its own
+ * InputStream).
  */
 public class ZipHandleManager {
 
@@ -25,7 +34,7 @@ public class ZipHandleManager {
         handleManager = new ObjectCache<>(
                 (File f) -> {
                     try {
-                        return new ZipFile(f);
+                        return ZipFile.builder().setFile(f).get();
                     } catch (IOException e) {
                         throw new ErrorIndexingFile(e);
                     }

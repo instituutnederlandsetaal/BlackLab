@@ -13,9 +13,9 @@ import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 
+import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
+import org.apache.commons.compress.archivers.zip.ZipFile;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -73,7 +73,7 @@ public class FileProcessor implements AutoCloseable {
             try {
                 ZipFile z = ZipHandleManager.acquire(f);
                 try {
-                    ZipEntry e = z.getEntry(pathInsideArchive);
+                    ZipArchiveEntry e = z.getEntry(pathInsideArchive);
                     if (e == null) {
                         throw new ErrorIndexingFile(
                                 "Linked document " + pathInsideArchive + " not found in archive " + f);
