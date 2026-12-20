@@ -6,6 +6,8 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -14,6 +16,8 @@ import java.util.function.Function;
  *
  * Instantiation and finalization are configurable via function arguments.
  * Resources are cached and managed until removed by age or count limits.
+ * Objects are created outside the cache lock, so slow creation of one object doesn't block
+ * acquiring other objects; concurrent requests for the same key wait for a single creation.
  *
  * @param <T> type of object being cached, e.g. a zip file handle
  * @param <P> type of parameter used to identify/create the object, e.g. a path to the zip file
@@ -58,13 +62,12 @@ public class ObjectCache<T, P> {
 
     private class Handle implements Comparable<Handle> {
         public final P key;
-        public final T object;
+        public final CompletableFuture<T> object = new CompletableFuture<>();
         public long lastUsed;
         public int acquisitionCount = 0;
 
-        public Handle(P key, T object) {
+        public Handle(P key) {
             this.key = key;
-            this.object = object;
             this.lastUsed = System.currentTimeMillis();
         }
 
@@ -81,23 +84,52 @@ public class ObjectCache<T, P> {
             return System.currentTimeMillis() - lastUsed;
         }
 
+        /** Is this the handle for the given object? Only true if the object was created successfully. */
+        public boolean holds(T obj) {
+            return object.isDone() && !object.isCompletedExceptionally() && object.getNow(null) == obj;
+        }
+
         public void finalizeHandle() {
-            finalizer.accept(object);
+            // Handles that are not acquired have always finished loading (failed loads are removed right away)
+            finalizer.accept(object.getNow(null));
         }
     }
 
     /** Acquire a handle for the given parameter, creating and caching if needed. */
     public T acquire(P param) {
+        Handle h;
+        boolean mustCreate = false;
         synchronized (openHandles) {
-            Handle h = openHandles.get(param);
+            h = openHandles.get(param);
             if (h == null) {
-                h = new Handle(param, creator.apply(param));
+                h = new Handle(param);
                 openHandles.put(param, h);
+                mustCreate = true;
             }
             h.markUsed();
-            h.acquisitionCount++;
+            h.acquisitionCount++; // also protects the handle from eviction while it's being created
             removeEntriesIfRequired();
-            return h.object;
+        }
+        if (mustCreate) {
+            try {
+                h.object.complete(creator.apply(param));
+            } catch (RuntimeException | Error e) {
+                synchronized (openHandles) {
+                    openHandles.remove(param, h); // don't cache failures; next acquire will try again
+                }
+                h.object.completeExceptionally(e);
+                throw e;
+            }
+        }
+        try {
+            return h.object.join();
+        } catch (CompletionException e) {
+            // Another thread failed to create this object; rethrow the original exception
+            if (e.getCause() instanceof RuntimeException re)
+                throw re;
+            if (e.getCause() instanceof Error err)
+                throw err;
+            throw e;
         }
     }
 
@@ -105,7 +137,7 @@ public class ObjectCache<T, P> {
     public void releaseObject(T object) {
         synchronized (openHandles) {
             for (Handle h : openHandles.values()) {
-                if (h.object == object) {
+                if (h.holds(object)) {
                     if (h.acquisitionCount > 0) {
                         h.acquisitionCount--;
                     }
