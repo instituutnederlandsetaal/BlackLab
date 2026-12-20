@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.DocumentStoredFieldVisitor;
@@ -42,23 +44,39 @@ public class BLIndexWriterProxy implements Closeable {
     /** Which field, if any, contains our persistent identifiers. Otherwise null.
      * Lazily initialized on first use; only access through getPidFieldName().
      */
-    private String pidFieldName;
+    private volatile String pidFieldName;
 
     /** Have we looked for the pid field name? If true and pidFieldName is null, there is no pid field, don't look again. */
-    private boolean pidFieldNameInitialized = false;
+    private volatile boolean pidFieldNameInitialized = false;
 
     /** All persistent identifier field values in this index so far.
      * Lazily initialized on first use. Only access through addToPids().
      */
     private Set<String> usedPids = null;
 
+    /** Guards usedPids. */
+    private final Object usedPidsLock = new Object();
+
+    /** Number of lock stripes used to serialize adding/updating documents with the same pid. */
+    private static final int PID_LOCK_STRIPES = 256;
+
+    /**
+     * Locks that serialize checking and writing documents with the same pid (striped by pid hash).
+     * This keeps add-or-update atomic per pid, while documents with different pids can be written
+     * to the IndexWriter concurrently.
+     */
+    private final ReentrantLock[] pidLocks = new ReentrantLock[PID_LOCK_STRIPES];
+
     public BLIndexWriterProxy(IndexWriter indexWriter, BlackLabIndexWriter index) {
         this.index = index;
         this.indexWriter = indexWriter;
+        for (int i = 0; i < PID_LOCK_STRIPES; i++)
+            pidLocks[i] = new ReentrantLock();
     }
 
-    private synchronized String getPidFieldName() {
-        if (pidFieldName == null && !pidFieldNameInitialized) {
+    private String getPidFieldName() {
+        if (!pidFieldNameInitialized) {
+            // Benign race: concurrent threads may look up the same value
             MetadataField pidField = index.metadata().metadataFields().pidField();
             pidFieldName = pidField == null ? null : pidField.name();
             pidFieldNameInitialized = true;
@@ -134,10 +152,33 @@ public class BLIndexWriterProxy implements Closeable {
 
     /**
      * Atomically add or update document (or skip/fail, depending on config).
+     * <p>
+     * Atomicity is per pid: documents with the same pid are processed one at a time,
+     * documents with different pids may be added concurrently.
      */
-    private synchronized void addOrUpdate(List<Document> docs, List<String> pidTerms,
+    private void addOrUpdate(List<Document> docs, List<String> pidTerms,
             BlackLabIndexWriter.IfDocumentExists ifDocumentExists) throws IOException {
-        if (pidTerms != null && !addToPids(pidTerms)) { // (pidTerm == null means no pid configured or this is a fragment)
+        // Lock stripes in a fixed order to avoid deadlocks
+        Set<Integer> stripes = new TreeSet<>();
+        for (String pidTerm: pidTerms)
+            stripes.add(Math.floorMod(pidTerm.hashCode(), PID_LOCK_STRIPES));
+        List<ReentrantLock> locked = new ArrayList<>(stripes.size());
+        try {
+            for (int stripe: stripes) {
+                ReentrantLock lock = pidLocks[stripe];
+                lock.lock();
+                locked.add(lock);
+            }
+            addOrUpdateWhileLocked(docs, pidTerms, ifDocumentExists);
+        } finally {
+            for (ReentrantLock lock: locked)
+                lock.unlock();
+        }
+    }
+
+    private void addOrUpdateWhileLocked(List<Document> docs, List<String> pidTerms,
+            BlackLabIndexWriter.IfDocumentExists ifDocumentExists) throws IOException {
+        if (!addToPids(pidTerms)) {
             // Some already exist; handle according to configuration
             switch (ifDocumentExists) {
             case UPSERT -> indexWriter.updateDocuments(queryFrom(pidTerms), docs);
@@ -175,10 +216,12 @@ public class BLIndexWriterProxy implements Closeable {
      * @param pids the pids to add
      * @return true if there were any new pids added, false if some or all pids were already in the set
      */
-    private synchronized boolean addToPids(List<String> pids) {
-        if (usedPids == null)
-            usedPids = findUsedPids();
-        return usedPids.addAll(pids);
+    private boolean addToPids(List<String> pids) {
+        synchronized (usedPidsLock) {
+            if (usedPids == null)
+                usedPids = findUsedPids();
+            return usedPids.addAll(pids);
+        }
     }
 
     /** Finds all PIDs currently in the index. */
