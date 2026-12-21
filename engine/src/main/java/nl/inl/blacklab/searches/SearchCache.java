@@ -60,6 +60,16 @@ public interface SearchCache {
     void removeSearchesForIndex(BlackLabIndex index);
 
     /**
+     * Does this cache have any searches running for the specified index?
+     *
+     * @param index index to check
+     * @return whether a search is running; custom caches should conservatively return true if unknown
+     */
+    default boolean hasRunningSearchForIndex(BlackLabIndex index) {
+        return true;
+    }
+
+    /**
      * Clear the cache.
      *
      * @param cancelRunning if false: only clear searches that are not running. If true: cancel any running searches and clear them as well.
