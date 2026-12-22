@@ -74,7 +74,14 @@ public class TextPatternSerializerJson extends JsonSerializer<TextPatternStruct>
             try {
                 gen.writeStartObject();
                 {
-                    gen.writeStringField("bcqlFragment", TextPatternSerializerBcql.serialize(pattern));
+                    String bcqlFragment = null;
+                    try {
+                        bcqlFragment = TextPatternSerializerBcql.serialize(pattern);
+                    } catch (RuntimeException e) {
+                        // Not every pattern can be serialized to BCQL; omit the fragment.
+                    }
+                    if (bcqlFragment != null)
+                        gen.writeStringField("bcqlFragment", bcqlFragment);
                     gen.writeStringField("type", type);
                     Map<String, Object> map = ObjectSerializationWriter.mapFromArgs(args);
                     for (Map.Entry<String, Object> e: map.entrySet()) {

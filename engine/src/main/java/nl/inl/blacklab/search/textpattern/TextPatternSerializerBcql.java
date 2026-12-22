@@ -158,12 +158,12 @@ public class TextPatternSerializerBcql {
             TextPatternPositionFilter tp = (TextPatternPositionFilter) pattern;
             boolean supportedOp = tp.getOperation() == SpanFilter.WITHIN ||
                     tp.getOperation() == SpanFilter.CONTAINING;
-            if (tp.isInvert() || !supportedOp)
+            if (!supportedOp)
                 throw new IllegalArgumentException(
-                        "Cannot serialize to CorpusQL: posfilter with invert " + tp.isInvert() +
-                                ", operation " + tp.getOperation() +
-                                " (only supports uninverted within/containing))");
-            infix(b, insideTokenBrackets, " " + tp.getOperation() + " ",
+                        "Cannot serialize to CorpusQL: posfilter with operation " + tp.getOperation() +
+                                " (only supports within/containing))");
+            String operator = (tp.isInvert() ? "!" : "") + tp.getOperation();
+            infix(b, insideTokenBrackets, " " + operator + " ",
                     List.of(tp.getProducer(), tp.getFilter()), tp.getPrecedence());
         });
 
