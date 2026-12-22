@@ -171,8 +171,7 @@ public class AnnotationWriter {
 
     TokenStream tokenStream(MatchSensitivity sensitivity, IntList startChars, IntList endChars) {
         boolean debugMode = AnnotationWriter.class.desiredAssertionStatus();
-        if (relationsStrategy instanceof RelationsStrategySeparateTerms &&
-                annotationName.equals(AnnotatedFieldNameUtil.RELATIONS_ANNOT_NAME)) {
+        if (annotationName.equals(AnnotatedFieldNameUtil.RELATIONS_ANNOT_NAME)) {
             if (debugMode) {
                 // In debug mode, ensure that we've seen each relationId.
                 SortedSet<Integer> relIdsSeen = new TreeSet<>();
@@ -522,9 +521,7 @@ public class AnnotationWriter {
         return tagIndexInAnnotation;
     }
 
-    public int getNextRelationId(boolean maybeExtraInfo) {
-        if (!maybeExtraInfo)
-            return RelationInfo.RELATION_ID_NO_INFO;
+    public int getNextRelationId() {
         return nextRelationId++;
     }
 

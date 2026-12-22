@@ -299,7 +299,7 @@ public class RelationsStrategySeparateTerms implements RelationsStrategy {
         // Always assign a relation id, because we need it to match tags to attributes,
         // even if there's no extra information stored in the relation index (which there should be
         // if there's attributes, but ok).
-        return writer.getNextRelationId(true);
+        return writer.getNextRelationId();
     }
 
     @Override

@@ -24,7 +24,6 @@ import net.sf.saxon.s9api.XdmItem;
 import net.sf.saxon.s9api.XdmValue;
 import net.sf.saxon.trans.XPathException;
 import net.sf.saxon.tree.iter.AxisIterator;
-import nl.inl.blacklab.exceptions.BlackLabException;
 import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 import nl.inl.blacklab.exceptions.InvalidConfiguration;
 import nl.inl.blacklab.index.DocWriter;
@@ -524,8 +523,7 @@ public class InputFormatTypeXml extends InputFormatTypeConfig {
                 int indexAtPosition = sourceSpan.start() >= 0 ? sourceSpan.start() : targetSpan.start();
                 RelationsStrategy relationsStrategy = RelationsStrategySeparateTerms.INSTANCE;
                 // For separate terms: always assign relationId even if no attributes, because it is needed for matching
-                boolean maybeExtraInfo = relationsStrategy instanceof RelationsStrategySeparateTerms || !attributes.isEmpty();
-                BytesRef payload = getPayload(sourceSpan, targetSpan, type, maybeExtraInfo, indexAtPosition);
+                BytesRef payload = getPayload(sourceSpan, targetSpan, type, !attributes.isEmpty(), indexAtPosition);
                 relationsStrategy.indexRelationTerms(fullType, attributes, payload,
                         (String valueToIndex, BytesRef payloadThisToken) ->
                                 annotationValue(name, valueToIndex, indexAtPosition, payloadThisToken));
