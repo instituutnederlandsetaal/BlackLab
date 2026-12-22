@@ -108,13 +108,6 @@ public interface RelationsStrategy {
     // INDEXING
 
     /**
-     * Should we write the extra relation info index?
-     */
-    default boolean writeRelationInfoToIndex() {
-        return true;
-    }
-
-    /**
      * Index the given relation using the indexTermFunc provided.
      *
      * Function may be called once or multiple times depending on the indexing strategy.

@@ -881,12 +881,12 @@ public abstract class InputFormatTypeBase extends InputFormatType {
              * @param source         relation source (or span start, 0-length)
              * @param target         relation target (or span end, 0-length)
              * @param annotType      type of payload to get: token, span or relation
-             * @param maybeExtraInfo is there (maybe) extra information to be lookup in the relation index?
+             * @param hasExtraInfo is there (maybe) extra information to be lookup in the relation index?
              * @param indexPosition  token position this will be indexed at
              * @return null for token annotations; the payload for spans and relations.
              */
-            protected BytesRef getPayload(Span source, Span target, AnnotationType annotType,
-                    boolean maybeExtraInfo, int indexPosition) {
+            protected BytesRef getPayload(Span source, Span target, AnnotationType annotType, boolean hasExtraInfo,
+                    int indexPosition) {
                 BytesRef payload = null;
                 switch (annotType) {
                 case TOKEN:
@@ -896,7 +896,7 @@ public abstract class InputFormatTypeBase extends InputFormatType {
                     // Span: index as a relation from the start of source to the start of target (0-length)
                     //   (and in the classic external index, the payload just contains the end position)
                     payload = getPayloadCodec().inlineTagPayload(indexPosition, target.start(),
-                            tagsAnnotation().getNextRelationId(maybeExtraInfo), maybeExtraInfo);
+                            tagsAnnotation().getNextRelationId(), hasExtraInfo);
                     break;
                 case RELATION:
                     // Relation: index with the full source and target spans
@@ -910,8 +910,8 @@ public abstract class InputFormatTypeBase extends InputFormatType {
                     int sourceEnd = onlyHasTarget ? indexPosition : source.end();
 
                     payload = getPayloadCodec().relationPayload(onlyHasTarget, sourceStart, sourceEnd,
-                            target.start(), target.end(), tagsAnnotation().getNextRelationId(maybeExtraInfo),
-                            maybeExtraInfo);
+                            target.start(), target.end(), tagsAnnotation().getNextRelationId(),
+                            hasExtraInfo);
                     break;
                 }
                 return payload;

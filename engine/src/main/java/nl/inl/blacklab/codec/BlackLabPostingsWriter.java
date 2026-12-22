@@ -29,7 +29,6 @@ import org.apache.lucene.store.IndexInput;
 import org.apache.lucene.store.IndexOutput;
 import org.apache.lucene.util.BytesRef;
 
-import nl.inl.blacklab.exceptions.IndexVersionMismatch;
 import nl.inl.blacklab.exceptions.InvalidIndex;
 import nl.inl.blacklab.index.BLFieldType;
 import nl.inl.blacklab.search.indexmetadata.AnnotatedFieldNameUtil;
@@ -79,14 +78,7 @@ public abstract class BlackLabPostingsWriter extends FieldsConsumer {
 
         try {
             plugins.add(new PWPluginForwardIndex(this));
-            if (relationsStrategy.writeRelationInfoToIndex()) {
-                if (relationsStrategy instanceof RelationsStrategySeparateTerms) {
-                    // This is the current version of the relation info plugin, used for new indexes.
-                    plugins.add(new PWPluginRelationInfo(this, (RelationsStrategySeparateTerms) relationsStrategy));
-                } else {
-                    throw new IndexVersionMismatch("Unknown relationsStrategy: " + relationsStrategy.getName() + "; likely an older index, please re-index your data.");
-                }
-            }
+            plugins.add(new PWPluginRelationInfo(this, (RelationsStrategySeparateTerms) relationsStrategy));
         } catch (IOException e) {
             // Something went wrong, e.g. we couldn't create the output files.
             throw new InvalidIndex("Error initializing PostingsWriter plugins", e);

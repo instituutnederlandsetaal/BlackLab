@@ -38,7 +38,7 @@ public class TestMatchInfo {
             int sourceEnd = sourceStart + random.nextInt(RND_BOUND);
             int targetStart = random.nextInt(RND_BOUND);
             int targetEnd = targetStart + random.nextInt(RND_BOUND);
-            int relationId = relationsStrategy.writeRelationInfoToIndex() ? random.nextInt(RND_BOUND) : -1;
+            int relationId = random.nextInt(RND_BOUND);
             if (onlyHasTarget) {
                 // We'll index the same values for source and target in this case,
                 // even though source shouldn't be used.
