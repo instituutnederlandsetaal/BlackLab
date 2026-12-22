@@ -69,7 +69,7 @@ public interface RelationsStrategy {
      * encoding. Strategies may override this to avoid allocating RelationInfo.
      */
     default BytesRef getPayload(boolean onlyHasTarget, int sourceStart, int sourceEnd, int targetStart,
-            int targetEnd, int relationId, AnnotatedField sourceField, boolean hasExtraInfoStored) {
+            int targetEnd, int relationId, String sourceField, boolean hasExtraInfoStored) {
         return getPayload(RelationInfo.create(onlyHasTarget, sourceStart, sourceEnd,
                 targetStart, targetEnd, relationId, sourceField, hasExtraInfoStored));
     }
@@ -136,7 +136,7 @@ public interface RelationsStrategy {
      * Prepare the terms for a relation type and attributes that will be indexed
      * repeatedly.
      */
-    default PreparedRelationTerms prepareRelationTerms(String fullType, Map<String, List<String>> attributes) {
+    default PreparedRelationTerms prepareRelationTerms(String fullType, Map<String, Collection<String>> attributes) {
         return (payload, indexTermFunc) -> indexRelationTerms(fullType, attributes, payload, indexTermFunc);
     }
 

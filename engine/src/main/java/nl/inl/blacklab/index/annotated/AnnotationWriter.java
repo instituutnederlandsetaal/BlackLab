@@ -540,7 +540,7 @@ public class AnnotationWriter {
             int relationId = relationsStrategy.getRelationId(
                     AnnotationWriter.this, targetStart, Collections.emptyMap());
             BytesRef payload = relationsStrategy.getPayload(onlyHasTarget,
-                    sourceStart, sourceEnd, targetStart, targetEnd, relationId, field(),
+                    sourceStart, sourceEnd, targetStart, targetEnd, relationId, field().name(),
                     relationsStrategy.writeRelationInfoToIndex());
             preparedTerms.index(payload, indexTerm);
         }

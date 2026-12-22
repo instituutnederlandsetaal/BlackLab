@@ -289,7 +289,7 @@ public class RelationsStrategySeparateTerms implements RelationsStrategy {
     }
 
     @Override
-    public PreparedRelationTerms prepareRelationTerms(String fullType, Map<String, List<String>> attributes) {
+    public PreparedRelationTerms prepareRelationTerms(String fullType, Map<String, Collection<String>> attributes) {
         List<String> terms = indexTerms(fullType, attributes);
         return (payload, indexTermFunc) -> indexRelationTerms(terms, payload, indexTermFunc);
     }
@@ -326,7 +326,7 @@ public class RelationsStrategySeparateTerms implements RelationsStrategy {
 
     @Override
     public BytesRef getPayload(boolean onlyHasTarget, int sourceStart, int sourceEnd, int targetStart,
-            int targetEnd, int relationId, AnnotatedField sourceField, boolean hasExtraInfoStored) {
+            int targetEnd, int relationId, String sourceField, boolean hasExtraInfoStored) {
         return CODEC.relationPayload(onlyHasTarget, sourceStart, sourceEnd,
                 targetStart, targetEnd, relationId, hasExtraInfoStored);
     }
