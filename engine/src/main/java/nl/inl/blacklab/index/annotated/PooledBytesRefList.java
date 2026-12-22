@@ -86,7 +86,6 @@ class PooledBytesRefList extends AbstractList<BytesRef> {
     @Override
     public Iterator<BytesRef> iterator() {
         return new Iterator<>() {
-            private final BytesRef reusable = new BytesRef();
             private int index = 0;
 
             @Override
@@ -98,7 +97,10 @@ class PooledBytesRefList extends AbstractList<BytesRef> {
             public BytesRef next() {
                 if (!hasNext())
                     throw new NoSuchElementException();
-                return bytesRefAt(index++, reusable);
+                // NOTE: we previously returned a reused single BytesRef here, but that is risky because the
+                // caller (e.g. toArray() or new ArrayList(list)) may store it somewhere and expect it to remain
+                // unchanged. So now we return a new BytesRef each time.
+                return bytesRefAt(index++, new BytesRef());
             }
         };
     }
