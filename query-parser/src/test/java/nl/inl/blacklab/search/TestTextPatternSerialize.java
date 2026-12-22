@@ -9,7 +9,9 @@ import org.junit.Test;
 
 import nl.inl.blacklab.plugins.param.PluginParams;
 import nl.inl.blacklab.queryParser.corpusql.BcqlQueryLanguageParser;
+import nl.inl.blacklab.search.lucene.SpanFilter;
 import nl.inl.blacklab.search.textpattern.TextPattern;
+import nl.inl.blacklab.search.textpattern.TextPatternPositionFilter;
 import nl.inl.blacklab.search.textpattern.TextPatternRepetition;
 import nl.inl.blacklab.search.textpattern.TextPatternSequence;
 import nl.inl.blacklab.search.textpattern.TextPatternSerializerBcql;
@@ -112,5 +114,18 @@ public class TestTextPatternSerialize {
         //assertRoundtrip("[number=in[24,42]]");
         assertRoundtrip("\"it\" </s>", true);
         assertRoundtrip("<s number=in[123,4567]/>");
+    }
+
+    @Test
+    public void testNegatedPositionFilter() throws IOException {
+        assertRoundtrip("\"the\" !within <s/>", true);
+        assertRoundtrip("<s/> !containing \"the\"", true);
+    }
+
+    @Test
+    public void testPositionFilterWithoutBcql() throws IOException {
+        TextPattern pattern = new TextPatternPositionFilter(TextPattern.term("the"), TextPattern.term("cat"),
+                SpanFilter.STARTS_AT, false);
+        assertRoundtrip(pattern);
     }
 }
