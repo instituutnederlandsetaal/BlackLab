@@ -46,7 +46,7 @@ public class ZipHandleManager {
                         throw new ErrorIndexingFile(e);
                     }
                 },
-                MAX_OPEN_HANDLES, MAX_OPEN_AGE_SEC * 1000
+                MAX_OPEN_HANDLES, MAX_OPEN_AGE_SEC
         );
     }
 
