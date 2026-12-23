@@ -79,6 +79,13 @@ public class TestTextPatternToCorpusQL {
     }
 
     @Test
+    public void testNotWithinContaining() throws InvalidQuery {
+        assertRoundtrip("\"the\" !within <s/>");
+        assertRoundtrip("<s/> !containing \"the\"");
+        assertRoundtrip("\"the\" !within (<s/> containing \"cat\")");
+    }
+
+    @Test
     public void testOverlap() {
         assertRoundtrip("<s/> overlap <person/>");
     }

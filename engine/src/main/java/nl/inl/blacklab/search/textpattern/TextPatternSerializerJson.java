@@ -74,7 +74,9 @@ public class TextPatternSerializerJson extends JsonSerializer<TextPatternStruct>
             try {
                 gen.writeStartObject();
                 {
-                    gen.writeStringField("bcqlFragment", TextPatternSerializerBcql.serialize(pattern));
+                    String bcqlFragment = bcqlFragmentOrNull(pattern);
+                    if (bcqlFragment != null)
+                        gen.writeStringField("bcqlFragment", bcqlFragment);
                     gen.writeStringField("type", type);
                     Map<String, Object> map = ObjectSerializationWriter.mapFromArgs(args);
                     for (Map.Entry<String, Object> e: map.entrySet()) {
@@ -90,6 +92,20 @@ public class TextPatternSerializerJson extends JsonSerializer<TextPatternStruct>
                 throw new IllegalStateException(e);
             }
         });
+    }
+
+    /**
+     * Serialize a pattern to BCQL, if possible.
+     *
+     * @param pattern pattern to serialize
+     * @return the BCQL fragment, or null if the pattern cannot be serialized to BCQL
+     */
+    private static String bcqlFragmentOrNull(TextPatternStruct pattern) {
+        try {
+            return TextPatternSerializerBcql.serialize(pattern);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     interface NodeSerializer {
