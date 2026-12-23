@@ -1,38 +1,72 @@
 package nl.inl.util.fileprocessor;
 
-import java.util.Iterator;
-
-import nl.inl.util.ConcatenatedIterator;
+import java.util.NoSuchElementException;
 
 /** Iterate over a list of files recursively, that is, descending into archives if applicable. */
 public class FileIteratorRecursive extends FileIteratorAbstract {
 
     private final FileIterator sourceIterator;
 
-    private final Iterator<FileReference> iterator;
+    /** Iterator over the current source entry (e.g. an embedded archive); closed when exhausted. */
+    private FileIterator subIterator;
+
+    private FileReference lookahead;
 
     public FileIteratorRecursive(FileIterator source) {
         super(source.settings());
         sourceIterator = source;
+        try {
+            lookAhead();
+        } catch (RuntimeException | Error e) {
+            close();
+            throw e;
+        }
+    }
 
-        // Create an iterator that goes through all entries in the zip file,
-        // and deals with e.g. embedded archives.
-        this.iterator = new ConcatenatedIterator<>(sourceIterator, this::fileReferenceToFileIterator);
+    private void lookAhead() {
+        lookahead = null;
+        while (true) {
+            if (subIterator != null) {
+                if (subIterator.hasNext()) {
+                    lookahead = subIterator.next();
+                    return;
+                }
+                closeSubIterator();
+            }
+            if (!sourceIterator.hasNext())
+                return;
+            subIterator = FileIterator.fileReferenceToFileIterator(sourceIterator.next(), settings());
+        }
+    }
+
+    private void closeSubIterator() {
+        FileIterator it = subIterator;
+        subIterator = null;
+        it.close();
     }
 
     @Override
     public boolean hasNext() {
-        return iterator.hasNext();
+        return lookahead != null;
     }
 
     @Override
     public FileReference next() {
-        return iterator.next();
+        if (lookahead == null)
+            throw new NoSuchElementException("No more files");
+        FileReference result = lookahead;
+        lookAhead();
+        return result;
     }
 
     @Override
     public void close() {
-        sourceIterator.close();
+        try {
+            if (subIterator != null)
+                closeSubIterator();
+        } finally {
+            sourceIterator.close();
+        }
     }
 
 }
