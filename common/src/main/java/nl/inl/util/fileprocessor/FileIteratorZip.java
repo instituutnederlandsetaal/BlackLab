@@ -42,8 +42,11 @@ public class FileIteratorZip extends FileIteratorAbstract {
             try {
                 zipFile = ZipHandleManager.acquire(archiveFile.getFile());
                 lookahead = zipFile.getEntry(pathInZip);
-                if (lookahead == null)
+                if (lookahead == null) {
+                    ZipHandleManager.release(zipFile);
+                    zipFile = null;
                     throw new ErrorIndexingFile("File not found in archive: " + archiveFile.getFile() + "/" + pathInZip);
+                }
                 single = true;
             } catch (IOException e) {
                 throw new ErrorIndexingFile(e);
