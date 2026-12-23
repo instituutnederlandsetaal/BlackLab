@@ -169,12 +169,6 @@ class PWPluginRelationInfo implements PWPlugin {
         currentField = riFields.computeIfAbsent(fieldInfo.name, RelationInfoFieldMutable::new);
         attrPerRelationIdPerDoc = new TreeMap<>();
 
-        {
-            // make sure this is instantiated if assertions are enabled
-            //noinspection ConstantValue
-            assert (relationIdsSeenPerDoc = new HashMap<>()) != null;
-        }
-
         return true;
     }
 
@@ -275,15 +269,7 @@ class PWPluginRelationInfo implements PWPlugin {
         log("    startDocument: " + docId + " (" + nOccurrences + " occurrences)");
         // Keep track of relation ids in relations file
         attrPerRelationId = attrPerRelationIdPerDoc.computeIfAbsent(docId, __ -> new LongArrayList());
-        if (relationIdsSeenPerDoc != null)
-            relationIdsSeen = relationIdsSeenPerDoc.computeIfAbsent(docId, __ -> new TreeMap<>());
     }
-
-    /** Relation Ids seen for all documents, and their position in doc. Only used when assertions are enabled. */
-    Map<Integer, SortedMap<Integer, Integer>> relationIdsSeenPerDoc;
-
-    /** Relation ids (and position in doc) seen for current doc. Only used when assertions are enabled. */
-    SortedMap<Integer, Integer> relationIdsSeen;
 
     @Override
     public void termOccurrence(int position, BytesRef payload) {
@@ -309,15 +295,6 @@ class PWPluginRelationInfo implements PWPlugin {
         // We could also store other info about this occurrence here, such as info about an inline tag's parent and
         // children.
         if (relationId >= 0) {
-            if (relationIdsSeen != null) {
-                Integer prevPos = relationIdsSeen.get(relationId);
-                if (prevPos != null && prevPos != position) {
-                    log("ERROR: Duplicate relationId " + relationId + " at position " + position);
-                }
-                relationIdsSeen.put(relationId, position);
-                // Note that duplicates are normal (for attributes, using RelationsStrategyMultipleTerms)
-            }
-
             while (attrPerRelationId.size() <= relationId)
                 attrPerRelationId.add(0L);
             long encodedOffset = currentAttributeSetOffset + 1;
@@ -332,7 +309,6 @@ class PWPluginRelationInfo implements PWPlugin {
     public void endDocument() throws IOException {
         log("    endDocument");
         attrPerRelationId = null;
-        relationIdsSeen = null;
     }
 
     @Override
@@ -344,24 +320,6 @@ class PWPluginRelationInfo implements PWPlugin {
     @Override
     public void endField() throws IOException {
         log("endField");
-        // Check that relationIdsSeen contains all relation ids (if assertions are enabled)
-        if (relationIdsSeenPerDoc != null) {
-            for (var e: relationIdsSeenPerDoc.entrySet()) {
-                relationIdsSeen = e.getValue();
-                int expectedRelationId = 0;
-                for (int relationId: relationIdsSeen.keySet()) {
-                    if (relationId != expectedRelationId) {
-                        throw new AssertionError(
-                                "Not all relationIds found in docId " + e.getKey() + " (expected " + expectedRelationId
-                                        +
-                                        ", got " + relationId + ")");
-                    }
-                    expectedRelationId++;
-                }
-            }
-            relationIdsSeen = null;
-            relationIdsSeenPerDoc = null;
-        }
 
         // Record info about field: name and offset to docs file
         currentField.setDocsOffset(outDocsFile.getFilePointer());
@@ -386,6 +344,9 @@ class PWPluginRelationInfo implements PWPlugin {
                 // and write it to the relations file
                 long encodedOffset = relationId2AttributeSet.getLong(relationId);
                 if (encodedOffset == 0) {
+                    // Every relation id seen is stored as a non-zero value, so 0 means this id was never seen.
+                    assert false : "Not all relationIds found in docId " + docEntry.getKey() + " (missing " +
+                            relationId + ")";
                     // Mitigation for missing relation ids when assertions are disabled:
                     // write an invalid value to prevent desynchronizing subsequent ids.
                     outRelationsFile.writeLong(RelationInfo.RELATION_ID_NO_INFO); // no info for this relation
