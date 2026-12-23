@@ -8,7 +8,7 @@ public class TestBLConfigIndexing {
     @Test
     public void testRamBufferSizeMB() {
         BLConfigIndexing config = new BLConfigIndexing();
-        Assert.assertEquals(150.0, config.getRamBufferSizeMB(), 0.0);
+        Assert.assertEquals(512.0, config.getRamBufferSizeMB(), 0.0);
 
         config.setRamBufferSizeMB(256.5);
         Assert.assertEquals(256.5, config.getRamBufferSizeMB(), 0.0);

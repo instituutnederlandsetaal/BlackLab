@@ -25,7 +25,7 @@ public class BLConfigIndexing {
     BlackLabIndexWriter.IfDocumentExists ifDocumentExists = BlackLabIndexWriter.IfDocumentExists.FAIL;
 
     /** Lucene indexing buffer size in MB. */
-    double ramBufferSizeMB = 150;
+    double ramBufferSizeMB = 512;
 
     /** Should inline tags and relations be indexed case- and accent-sensitive?
      * This used to be the default, but we've switched over to case-insensitive
