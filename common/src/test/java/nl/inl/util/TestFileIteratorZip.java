@@ -1,6 +1,8 @@
 package nl.inl.util;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertThrows;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -15,10 +17,12 @@ import java.util.concurrent.Future;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import org.apache.commons.compress.archivers.zip.ZipFile;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.junit.Test;
 
+import nl.inl.blacklab.exceptions.ErrorIndexingFile;
 import nl.inl.util.fileprocessor.FileIterator;
 import nl.inl.util.fileprocessor.FileReference;
 
@@ -27,6 +31,33 @@ public class TestFileIteratorZip {
     private static String contents(int i) {
         // Make entries large enough that reads span multiple buffers
         return ("entry " + i + " ").repeat(5000);
+    }
+
+    @Test
+    public void testMissingEntryReleasesZipHandle() throws Exception {
+        File dir = Files.createTempDirectory("test-zip").toFile();
+        try {
+            File zip = new File(dir, "metadata.zip");
+            try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(zip))) {
+                out.putNextEntry(new ZipEntry("present.xml"));
+                out.write("x".getBytes(StandardCharsets.UTF_8));
+                out.closeEntry();
+            }
+            ZipFile handleBefore = ZipHandleManager.acquire(zip);
+            ZipHandleManager.release(handleBefore);
+
+            assertThrows(ErrorIndexingFile.class,
+                    () -> FileIterator.archiveFile(FileReference.fromFile(zip), "missing.xml"));
+
+            // Only unacquired handles are closed; if the failed lookup leaked its handle, we'd get the same one back
+            ZipHandleManager.closeAllZips();
+            ZipFile handleAfter = ZipHandleManager.acquire(zip);
+            ZipHandleManager.release(handleAfter);
+            assertNotSame(handleBefore, handleAfter);
+        } finally {
+            ZipHandleManager.closeAllZips();
+            FileUtils.deleteQuietly(dir);
+        }
     }
 
     @Test(timeout = 60_000)
