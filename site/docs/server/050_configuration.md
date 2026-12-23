@@ -385,8 +385,8 @@ indexing:
 
     # Lucene indexing buffer size in MB. Larger values may improve indexing
     # throughput at the cost of additional heap usage.
-    # (default: 150)
-    ramBufferSizeMB: 150
+    # (default: 512)
+    ramBufferSizeMB: 512
 ```
 
 :::
