@@ -37,9 +37,15 @@ public class FileIteratorTarGzip extends FileIteratorAbstract {
             zipInputStream = new GzipCompressorInputStream(fileInputStream);
             tarArchiveInputStream = new TarArchiveInputStream(zipInputStream);
         } catch (IOException e) {
+            IOUtils.closeQuietly(fileInputStream);
             throw new IllegalStateException("Error opening .tar.gz file", e);
         }
-        lookAhead();
+        try {
+            lookAhead();
+        } catch (RuntimeException | Error e) {
+            IOUtils.closeQuietly(tarArchiveInputStream);
+            throw e;
+        }
     }
 
     @Override
