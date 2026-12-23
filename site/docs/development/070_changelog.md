@@ -1,5 +1,42 @@
 # Change Log
 
+## Changes in dev (future v6.1.0)
+
+### Fixed
+
+- !containing/!within BCQL serialization
+- serializing TextPattern to JSON when no BCQL equivalent exists
+
+## Changes in backports/5x (future v5.2.0)
+
+### Fixed
+
+- BlackLabPostingsReader didn't close cached terms objects, leaking memory.
+- linked metadata didn't close FileIterator, leaking memory.
+- metadata counts didn't handle annotated fields that aren't present in every document correctly.
+- XmlHighlighter didn't handle CDATA correctly. Also (likely) improved performance.
+
+### Changed
+
+- remove error for multi-term collocations
+- disable XPath validation when format is loaded (because of variables)
+
+### Performance
+
+- improve multithreaded indexing by limiting total size of input files being indexed,
+  allowing you to set a higher thread count even if there's some very large input files.
+- make RAM buffer size configurable; increase default to 512MB for faster indexing.
+- use zlib level speed (faster, slightly worse compression) and increase content store codec block 
+  size (better compression, more decompression overhead) (faster indexing at the cost of slightly 
+  slower content lookup)
+- ObjectCache: keep object creation out of synchronized block (fixes indexing bottleneck 
+  while indexing).
+- BLIndexWriterProxy: allow concurrent document addOrUpdates (fixes indexing bottleneck).
+- Use commons-compress for zip input files (enables concurrent entry reads).
+- Speed up, reduce memory usage for relation attributes, payloads during segment writes.
+q- Improved Saxon parser position tracking. Saxon XPath code improves caching, preserves typed bindings.
+
+
 ## Changes in v6.0.0
 
 ### Changed
