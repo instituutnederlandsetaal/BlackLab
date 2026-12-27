@@ -123,6 +123,38 @@ public abstract class BlackLabStoredFieldsReader extends StoredFieldsReader {
         fieldsFile.close();
     }
 
+    /**
+     * Create a lightweight copy that shares the original's open files.
+     *
+     * Lucene clones stored fields readers frequently (e.g. on every LeafReader.storedFields() call)
+     * and never closes those clones, so we must not open (memory-map) the files again here.
+     *
+     * @param original reader to copy
+     * @param delegate delegate reader for the copy (e.g. a clone or merge instance of the original's delegate)
+     */
+    protected BlackLabStoredFieldsReader(BlackLabStoredFieldsReader original, StoredFieldsReader delegate) {
+        this.storedFieldsFormatName = original.storedFieldsFormatName;
+        this.minVersion = original.minVersion;
+        this.maxVersion = original.maxVersion;
+        this.directory = original.directory;
+        this.segmentInfo = original.segmentInfo;
+        this.ioContext = original.ioContext;
+        this.fieldInfos = original.fieldInfos;
+        this.delegate = delegate;
+        this.delegateFormatName = original.delegateFormatName;
+        this.reverseEndian = original.reverseEndian;
+        this.contentStoreFieldIndexes.putAll(original.contentStoreFieldIndexes);
+        this.docIndexFileOffset = original.docIndexFileOffset;
+        this.blockSizeChars = original.blockSizeChars;
+        // IndexInput.clone() is not thread-safe; contentStore() also clones under this lock
+        synchronized (original) {
+            _docIndexFile = original._docIndexFile.clone();
+            _valueIndexFile = original._valueIndexFile.clone();
+            _blockIndexFile = original._blockIndexFile.clone();
+            _blocksFile = original._blocksFile.clone();
+        }
+    }
+
     /** Lucene 8 uses big-endian, Lucene 9 little-endian */
     public IndexInput openInputCorrectEndian(Directory directory, String fileName, IOContext ioContext) throws
             IOException {

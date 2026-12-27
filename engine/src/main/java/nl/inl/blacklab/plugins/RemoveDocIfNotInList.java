@@ -125,9 +125,15 @@ public class RemoveDocIfNotInList extends DocTaskType {
 
             @Override
             public SegmentTask segmentDocTask(LeafReaderContext segment) {
+                // Get the stored fields reader once per segment, not for every document
+                StoredFields storedFields;
+                try {
+                    storedFields = segment.reader().storedFields();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
                 return segmentDocId -> {
                     try {
-                        StoredFields storedFields = segment.reader().storedFields();
                         Document document = storedFields.document(segmentDocId, Set.of(pidField));
                         String pid = document.get(pidField);
                         if (!pidsToKeep.contains(pid))

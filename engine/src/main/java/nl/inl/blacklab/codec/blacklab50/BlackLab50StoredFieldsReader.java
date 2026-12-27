@@ -9,7 +9,6 @@ import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.IOContext;
 
 import nl.inl.blacklab.codec.BlackLabStoredFieldsReader;
-import nl.inl.blacklab.exceptions.InvalidIndex;
 
 /**
  * Provides random access to values stored as a content store.
@@ -25,14 +24,14 @@ public class BlackLab50StoredFieldsReader extends BlackLabStoredFieldsReader {
                 delegate, delegateFormatName, false);
     }
 
+    private BlackLab50StoredFieldsReader(BlackLab50StoredFieldsReader original, StoredFieldsReader delegate) {
+        super(original, delegate);
+    }
+
     @Override
     public StoredFieldsReader clone() {
-        try {
-            return new BlackLab50StoredFieldsReader(directory, segmentInfo, ioContext, fieldInfos,
-                    delegate.clone(), delegateFormatName);
-        } catch (IOException e) {
-            throw new InvalidIndex(e);
-        }
+        // Share our open files instead of reopening them; Lucene never closes clones.
+        return new BlackLab50StoredFieldsReader(this, delegate.clone());
     }
 
     @Override
@@ -45,12 +44,7 @@ public class BlackLab50StoredFieldsReader extends BlackLabStoredFieldsReader {
         if (mergeInstance != delegate) {
             // The delegate has a specific merge instance (i.e. didn't return itself).
             // Create a new instance with the new delegate and return that.
-            try {
-                return new BlackLab50StoredFieldsReader(directory, segmentInfo, ioContext, fieldInfos,
-                        mergeInstance, delegateFormatName);
-            } catch (IOException e) {
-                throw new InvalidIndex(e);
-            }
+            return new BlackLab50StoredFieldsReader(this, mergeInstance);
         }
         return this;
     }
