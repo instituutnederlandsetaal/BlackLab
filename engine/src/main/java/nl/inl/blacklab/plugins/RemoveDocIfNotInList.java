@@ -134,7 +134,7 @@ public class RemoveDocIfNotInList extends DocTaskType {
                     if (pidsToKeep.isEmpty())
                         System.out.println("All PIDs from toKeepFile were found in the index.");
                     else  {
-                        System.out.println(pidsToKeep.size() + " from toKeepFile were not found in the index:");
+                        System.out.println(pidsToKeep.size() + " documents from toKeepFile were not found in the index:");
                         for (String pid: pidsToKeep) {
                             System.out.println("  " + pid);
                         }
