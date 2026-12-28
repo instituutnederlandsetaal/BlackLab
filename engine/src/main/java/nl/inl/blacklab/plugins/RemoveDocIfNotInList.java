@@ -38,12 +38,16 @@ public class RemoveDocIfNotInList extends DocTaskType {
     private PluginParam parToKeepFile;
     private PluginParam parToAddFile;
     private PluginParam parOkayToRemoveMany;
+    private PluginParam parVerbose;
+    private PluginParam parDryRun;
 
     @Override
     public void initialize() throws PluginException {
         parToKeepFile = addParam(PString.matching("toKeepFile", StringUtil.REGEX_ANY_NON_EMPTY_VALUE, true));
         parToAddFile = addParam(PString.matching("toAddFile", StringUtil.REGEX_ANY_NON_EMPTY_VALUE));
         parOkayToRemoveMany = addParam(PBoolean.optional("okayToRemoveMany"));
+        parVerbose = addParam(PBoolean.optional("verbose"));
+        parDryRun = addParam(PBoolean.optional("dryRun"));
     }
 
     @Override
@@ -58,6 +62,8 @@ public class RemoveDocIfNotInList extends DocTaskType {
         File toAddFile = args.containsParam(parToAddFile) ?
                 new File(args.getString(parToAddFile).orElseThrow()) : null;
         boolean okayToRemoveMany = args.getBoolean(parOkayToRemoveMany, false);
+        boolean verbose = args.getBoolean(parVerbose, false);
+        boolean dryRun = args.getBoolean(parDryRun, false);
 
         return new DocTask() {
             /** All PIDs to keep */
@@ -106,11 +112,15 @@ public class RemoveDocIfNotInList extends DocTaskType {
 
                 System.out.println("Removing " + pidsToRemove.size() + " documents from the index...");
                 for (String pid: pidsToRemove) {
-                    indexWriter.deleteDocumentByPid(pid);
+                    if (!dryRun)
+                        indexWriter.deleteDocumentByPid(pid);
+                    if (verbose)
+                        System.out.println("  " + pid);
                 }
 
                 // If pidsToAddFile configured: write list of PIDs-to-keep that aren't already in the index
                 if (toAddFile != null) {
+                    System.out.println(pidsToKeep.size() + " from toKeepFile were not found in the index (written to " + toAddFile + ")");
                     try (Writer writer = new BufferedWriter(
                             new FileWriter(toAddFile, StandardCharsets.UTF_8))) {
                         for (String pid: pidsToKeep) {
@@ -119,6 +129,15 @@ public class RemoveDocIfNotInList extends DocTaskType {
                         }
                     } catch (Exception e) {
                         throw new IllegalStateException("Error writing PIDS-to-add file: " + toAddFile, e);
+                    }
+                } else if (verbose) {
+                    if (pidsToKeep.isEmpty())
+                        System.out.println("All PIDs from toKeepFile were found in the index.");
+                    else  {
+                        System.out.println(pidsToKeep.size() + " from toKeepFile were not found in the index:");
+                        for (String pid: pidsToKeep) {
+                            System.out.println("  " + pid);
+                        }
                     }
                 }
             }
