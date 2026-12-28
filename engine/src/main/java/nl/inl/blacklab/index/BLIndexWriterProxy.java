@@ -50,7 +50,7 @@ public class BLIndexWriterProxy implements Closeable {
     private volatile boolean pidFieldNameInitialized = false;
 
     /** All persistent identifier field values in this index so far.
-     * Lazily initialized on first use. Only access through addToPids().
+     * Lazily initialized on first use.
      */
     private Set<String> usedPids = null;
 
@@ -178,11 +178,13 @@ public class BLIndexWriterProxy implements Closeable {
 
     private void addOrUpdateWhileLocked(List<Document> docs, List<String> pidTerms,
             BlackLabIndexWriter.IfDocumentExists ifDocumentExists) throws IOException {
-        if (!addToPids(pidTerms)) {
+        if (hasUsedPid(pidTerms)) {
             // Some already exist; handle according to configuration
             switch (ifDocumentExists) {
             case UPSERT -> indexWriter.updateDocuments(queryFrom(pidTerms), docs);
-            case SKIP -> { /* do nothing */ }
+            case SKIP -> {
+                return;
+            }
             case FAIL -> throw new ErrorIndexingFile("Document with pid '" + pidTerms +
                     "' already exists in corpus; cannot add it again " +
                     "(ifDocumentExists setting set to 'fail'; set to 'replace' to upsert instead)");
@@ -191,6 +193,9 @@ public class BLIndexWriterProxy implements Closeable {
         } else {
             // Not in the index yet; add it now.
             indexWriter.addDocuments(docs);
+        }
+        synchronized (usedPidsLock) {
+            usedPids.addAll(pidTerms);
         }
     }
 
@@ -210,17 +215,15 @@ public class BLIndexWriterProxy implements Closeable {
         return new TermQuery(new Term(getPidFieldName(), pid));
     }
 
-    /**
-     * Add a pid to the set of used pids.
-     *
-     * @param pids the pids to add
-     * @return true if there were any new pids added, false if some or all pids were already in the set
-     */
-    private boolean addToPids(List<String> pids) {
+    private boolean hasUsedPid(List<String> pids) {
         synchronized (usedPidsLock) {
             if (usedPids == null)
                 usedPids = findUsedPids();
-            return usedPids.addAll(pids);
+            for (String pid : pids) {
+                if (usedPids.contains(pid))
+                    return true;
+            }
+            return false;
         }
     }
 
@@ -257,7 +260,7 @@ public class BLIndexWriterProxy implements Closeable {
 
                         String pid1 = doc.get(pidFieldName1);
                         if (pid1 != null) {
-                            pids.add(pid1);
+                            pids.add(StringUtil.desensitize(pid1));
                         }
                     }
                 } finally {
