@@ -35,7 +35,7 @@ public class BlackLab60StoredFieldsReader extends BlackLabStoredFieldsReader {
     }
 
     @Override
-    public StoredFieldsReader getMergeInstance() {
+    public StoredFieldsReader getMergeInstance() throws IOException {
 
         // For now we don't have a merging-optimized version of this class,
         // but maybe in the future.

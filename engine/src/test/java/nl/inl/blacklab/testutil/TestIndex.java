@@ -84,7 +84,7 @@ public class TestIndex implements AutoCloseable {
     }
 
     public static TestIndex get(String format, String... documents) {
-        return new TestIndex(false, format, documents);
+        return new TestIndex(false, false, format, documents);
     }
 
     private static synchronized TestIndex getPreindexed() {
@@ -105,6 +105,11 @@ public class TestIndex implements AutoCloseable {
 
     public static TestIndex getWithTestDelete() {
         return new TestIndex(true);
+    }
+
+    /** Create a temporary index whose segments are merged into one after indexing. */
+    public static TestIndex getForceMerged() {
+        return new TestIndex(false, true, TEST_FORMAT_NAME, TEST_DATA);
     }
 
     public static Collection<TestIndex> typesForTests() {
@@ -203,10 +208,10 @@ public class TestIndex implements AutoCloseable {
 
     /** Create a temporary index, delete the directory when finished */
     private TestIndex(boolean testDelete) {
-        this(testDelete, TEST_FORMAT_NAME, TEST_DATA);
+        this(testDelete, false, TEST_FORMAT_NAME, TEST_DATA);
     }
 
-    private TestIndex(boolean testDelete, String format, String[] documents) {
+    private TestIndex(boolean testDelete, boolean forceMerge, String format, String[] documents) {
         // Get a temporary directory for our test index
         dir = UtilsForTesting.createBlackLabTestDir("TestIndex");
         indexDir = dir.file();
@@ -240,6 +245,8 @@ public class TestIndex implements AutoCloseable {
                             .sensitivity(MatchSensitivity.INSENSITIVE).luceneField();
                     indexer.indexWriter().delete(new TermQuery(new Term(luceneField, "dog")));
                 }
+                if (forceMerge)
+                    indexer.debugForceMerge();
             } finally {
                 // Finalize and close the index.
                 indexer.close();

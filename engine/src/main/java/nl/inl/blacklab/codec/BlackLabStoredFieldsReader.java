@@ -250,6 +250,17 @@ public abstract class BlackLabStoredFieldsReader extends StoredFieldsReader {
         // When is this called? Should we check our own files' checksum here as well?
     }
 
+    /**
+     * Called by Lucene on a merge instance when the merge is done.
+     *
+     * Our merge instance shares our files, so there is nothing of our own to release,
+     * but the delegate's merge instance may hold resources it needs to release.
+     */
+    @Override
+    public void finishMerge() throws IOException {
+        delegate.finishMerge();
+    }
+
     @Override
     public void close() throws IOException {
         // Close our files
