@@ -117,8 +117,8 @@ public abstract class BlackLabPostingsWriter extends FieldsConsumer {
         }
 
         Fields mergedFields = new MappedMultiFields(mergeState,
-                new MultiFields(fields.toArray(Fields.EMPTY_ARRAY),
-                        slices.toArray(ReaderSlice.EMPTY_ARRAY)));
+                new MultiFields(fields.toArray(new Fields[0]),
+                        slices.toArray(new ReaderSlice[0])));
         write(mergedFields, norms);
     }
 
